@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Prochaine version
+## 1.21.0
 
 - **Plus de contrôle anti-ressemblance.** L’outil qui refusait une combinaison d’habillage trop proche des sites déjà livrés est retiré. L’habillage se choisit d’après le métier et la revue du site, pas d’après les sites précédents. Le catalogue des pièces (`variantes.json`) reste.
 - **Corrections vues en composant une auto-école de test.** La barre d’infos et les pieds de page ne disent plus « Intervention à … » ni « Nous intervenons à … », mais « À [ville] et alentours », ce qui convient aussi aux clients qui viennent chez vous. Le pied « Grand appel » dit « Une question ? Appelez-nous. » au lieu de « Une question, un projet ? ». Avec les titres « Grand numéro », le numéro reste lisible sur une section foncée. Les chiffres ne prennent plus le titre dans la marge, où ils manquaient de place. Avec le relief « Bordure », le texte des étapes en photos et des fiches de l’équipe ne colle plus au cadre, et le bouton sous les étapes en photos est centré, avec de l’air. Ouverture « En biais » : le trait de couleur suit exactement la coupe de la photo, et la photo ne flotte plus (elle se décalait du trait). Appel sur photo : le bouton principal est maintenant clair. Il était de la couleur du texte, presque invisible sur la photo assombrie (Lison en profite aussi).
