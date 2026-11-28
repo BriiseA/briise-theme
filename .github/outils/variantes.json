@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Catalogue des pièces qui différencient un site. « existe » : disponible dans le thème. « à créer » : prévu aux étapes 2 et 3. Le registre (registre-sites.json) note la combinaison retenue pour chaque site.",
+  "_lisezmoi": "Catalogue des pièces qui habillent un site. « existe » : disponible dans le thème. « à créer » : prévu.",
   "pieces": {
     "entete": {
       "classique": "existe",

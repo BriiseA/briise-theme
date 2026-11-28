@@ -439,6 +439,7 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
 .br-titres--grand-numero main{counter-reset:br-titre}
 .br-titres--grand-numero main :is(.br-section-head,.br-head)>h2::before,.br-titres--grand-numero main .br-section>.wp-block-columns>.wp-block-column>h2:first-of-type::before{counter-increment:br-titre;content:counter(br-titre,decimal-leading-zero);content:counter(br-titre,decimal-leading-zero) / "";display:block;font-size:clamp(3.2rem,7vw,6rem);line-height:.9;letter-spacing:-.03em;margin-bottom:.35em;color:var(--wp--preset--color--accent);font-weight:700}
 .br-titres--grand-numero main .br-section-head{align-items:flex-end}
+.br-titres--grand-numero main :is(.br-chiffres--bande,.br-chiffres--photo,.br-engagements--bande,.br-formules--sombre,.is-style-br-fonce,.has-sombre-background-color,.has-secondaire-background-color) :is(.br-section-head,.br-head)>h2::before{color:var(--wp--preset--color--deco)}
 
 /* Titres en capitales (Mon entreprise > Apparence). « Oui » : H1 et H2 en capitales, en plus petit
    (un mot en capitales est environ 20 % plus large) ; les H3 restent en minuscules. « Non » (par défaut) :

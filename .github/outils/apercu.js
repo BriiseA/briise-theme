@@ -4,7 +4,7 @@
 //   node apercu.js --catalogue                     toutes les familles et leurs versions sur une page,
 //                                                  avec le choix de l'en-tête, du pied et des fonds
 //   option --branche nom                           thème et extension pris sur cette branche GitHub (main par défaut)
-//   option --local                                 CSS, scripts et réglages des familles pris dans ce dossier (essai avant envoi)
+//   option --local                                 CSS, scripts, réglages des familles, en-tête et pieds pris dans ce dossier (essai avant envoi)
 //   option --photos photos.json                    { "nom-de-l-image": "https://…" } : ces photos sont ajoutées à la
 //                                                  Médiathèque avant l'import, sous leur nom, et prennent leur place
 //
@@ -26,7 +26,7 @@ if (!catalogue && !fichier) {
 
 const DEPOT = 'https://github.com/BriiseA/briise-theme';
 const IMG_THEME = '/wp-content/themes/briise/assets/images/sections/';
-const locaux = args.includes('--local') ? ['assets/css', 'assets/js'].flatMap((d) => fs.readdirSync(path.join(__dirname, '..', '..', d)).filter((n) => /.(css|js)$/.test(n)).map((n) => d + '/' + n)).concat(['inc/familles.json', 'inc/familles.php', 'theme.json']) : [];
+const locaux = args.includes('--local') ? ['assets/css', 'assets/js'].flatMap((d) => fs.readdirSync(path.join(__dirname, '..', '..', d)).filter((n) => /.(css|js)$/.test(n)).map((n) => d + '/' + n)).concat(['inc/familles.json', 'inc/familles.php', 'theme.json', 'patterns/en-tete.php'], fs.readdirSync(path.join(__dirname, '..', '..', 'inc/pieds')).map((n) => 'inc/pieds/' + n)) : [];
 const installer = [
   { step: 'installPlugin', pluginData: { resource: 'git:directory', url: DEPOT, ref: branche, refType: 'branch', path: 'extension/briise-socle' }, options: { activate: true, targetFolderName: 'briise-socle' } },
   { step: 'installTheme', themeData: { resource: 'git:directory', url: DEPOT, ref: branche, refType: 'branch', path: '/' }, options: { activate: true, targetFolderName: 'briise' } },

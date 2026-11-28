@@ -41,7 +41,7 @@ Corriger un défaut dans la base le corrige partout, à la prochaine mise à jou
 | `extension/briise-socle/inc/realisations.php` | Réalisations : fiches, grilles automatiques, filtres, import et export |
 | `extension/briise-socle/inc/mises-a-jour.php` | Mises à jour du thème et de l'extension depuis les versions GitHub |
 | `extension/briise-socle/inc/depart.php` | Onglet « Fin de collaboration » |
-| `.github/outils/` | Scripts de fabrication des sections, catalogue des sections, grille des questions du visiteur, registre des sites (hors thème) |
+| `.github/outils/` | Scripts de fabrication des sections, catalogue des sections, grille des questions du visiteur (hors thème) |
 | `assets/fonts/` | Polices hébergées et leurs licences (toutes sous licence OFL) |
 
 ## Couleurs et polices
@@ -116,7 +116,7 @@ Sans secteurs, la carte Zone reprend la liste des villes. Dans le fichier de sit
 | --- | --- |
 | `parcours.json` | Grille de réflexion : les questions qu'un visiteur se pose selon ce qu'il vient faire (appeler en urgence, demander un devis, réserver, consulter, venir sur place), dans l'ordre, et les preuves qui y répondent. Un client peut relever de plusieurs. |
 | `catalogue-sections.md` | Les 83 sections, avec ce que fait chacune et ce dont elle a besoin pour être vraie (photos, prix réels, avis réels, fiches Réalisations, communes…). Produit par `catalogue.py`. |
-| `variantes.json`, `registre-sites.json`, `registre.py` | Les pièces qui différencient un site (en-tête, ouverture, cartes, titres, pied de page, angles, relief) et les sections qui jouent le même rôle sous une autre forme ; le registre vérifie qu'un nouveau site diffère des précédents. |
+| `variantes.json` | Les pièces qui habillent un site (en-tête, ouverture, cartes, titres, pied de page, angles, relief) et les sections qui jouent le même rôle sous une autre forme. |
 
 Les sites installés avec les anciens kits (prestataire, artisan, profession libérale) gardent leurs liens dans les modèles de page.
 
@@ -182,7 +182,7 @@ Mon entreprise > Apparence (administrateur), ou les clés `entete`, `pied`, `mob
 | `capitales` | `non` (par défaut), `oui` (H1 et H2 en capitales, en plus petit ; un titre dont un mot dépasse la largeur est réduit, jusqu'à 70 %, au lieu d'être coupé ; les H3 restent en minuscules ; le mot d'accent garde ses minuscules quand une police d'accent est choisie) |
 | `titres` | `marge` (titre dans une colonne à gauche, contenu à droite, sur ordinateur), `tete-lien` (par défaut), `tete-deux-colonnes` (le titre à gauche, la phrase d'introduction à droite), `grand-numero` (chaque section numérotée en grand au-dessus de son titre) |
 
-Sur une page qui s'ouvre sur une grande photo (bannière), les en-têtes `capsule`, `ilots` et `bandeau` flottent au-dessus de la photo ; ailleurs ils restent en haut de page. Les en-têtes sombres (`capsule`, `medaillon`, `bandeau`) affichent le « Logo pour fond foncé » de Mon entreprise, sinon le nom en texte. L'état « ouvert aujourd'hui » de la barre d'infos est calculé dans le navigateur, d'après les horaires : il reste juste même avec un cache de page. Pour éviter que deux sites se ressemblent, le registre de l'agence (`.github/outils/registre.py`) vérifie la combinaison choisie.
+Sur une page qui s'ouvre sur une grande photo (bannière), les en-têtes `capsule`, `ilots` et `bandeau` flottent au-dessus de la photo ; ailleurs ils restent en haut de page. Les en-têtes sombres (`capsule`, `medaillon`, `bandeau`) affichent le « Logo pour fond foncé » de Mon entreprise, sinon le nom en texte. L'état « ouvert aujourd'hui » de la barre d'infos est calculé dans le navigateur, d'après les horaires : il reste juste même avec un cache de page.
 
 ## Bibliothèque de sections
 

@@ -996,16 +996,24 @@
 .br-ouverture--biais .br-ouv-media > :is(figure, .wp-block-video) {
 	clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
 }
+/* La photo ne flotte pas et ne suit pas la souris : la coupe et le trait doivent rester collés. */
+.br-ouverture--biais .br-ouv-media > :is(figure, .wp-block-video),
+.br-ouverture--biais .br-ouv-media > figure img {
+	animation: none !important;
+	transform: none !important;
+}
+/* Le trait suit la coupe : même découpe que la photo, décalée de 12 px, posée dessous. */
+.br-ouverture--biais .br-ouv-media {
+	isolation: isolate;
+}
 .br-ouverture--biais .br-ouv-media::before {
 	content: "";
 	position: absolute;
-	z-index: 1;
-	top: 0;
-	bottom: 0;
-	left: 7%;
-	width: 6px;
+	z-index: -1;
+	inset: 0;
 	background: var(--wp--preset--color--accent);
-	transform: skewX(-9deg);
+	clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+	transform: translateX(-12px);
 }
 
 /* ----- Bannière et diaporama : la photo sur toute la largeur, le texte posé dessus ----- */
@@ -1453,9 +1461,8 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%);
 }
 .br-ouverture--biais.br-titre--droite .br-ouv-media::before {
-	left: auto;
-	right: 7%;
-	transform: skewX(9deg);
+	clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%);
+	transform: translateX(12px);
 }
 .br-ouverture--arche.br-titre--droite .br-ouv-media::before {
 	right: auto;
@@ -2990,7 +2997,13 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 		border-radius: 0 !important;
 		clip-path: none !important;
 	}
+	.br-ouverture--biais .br-ouv-media::before {
+		display: none;
+	}
 	.br-ouverture:is(.br-ouverture--cote, .br-ouverture--arche, .br-ouverture--biais, .br-ouverture--moitie, .br-ouverture--geant, .br-ouverture--tuiles, .br-ouverture--mots) .br-ouv-media > :is(.br-ouv-photo:not(:first-of-type), .br-ouv-infos) {
 		display: none !important;
 	}
 }
+
+/* Étapes en photos : le bouton après les étapes respire et se centre sous la rangée. */
+.br-etapes-images > .wp-block-buttons { margin-top: var(--wp--preset--spacing--50) !important; justify-content: center; }

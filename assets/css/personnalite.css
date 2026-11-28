@@ -74,6 +74,21 @@
 .br-relief--bordure :is(.br-card, .br-service, .br-fait, .br-situation, .br-modele, .br-tarif-ligne, .br-avis-court, .br-project, .br-confiance, .br-tuile, .br-carte, .br-dispo-carte, .br-ouv-faits, .br-recit-detail, .br-formule, .br-cadeau-carte, .br-lieu, .br-etape-image, .br-etape, .br-member, .br-prix-carte, .br-compris) {
 	border: 2px solid var(--wp--preset--color--texte) !important;
 }
+/* Cartes sans marge intérieure (photo en haut, texte dessous) : le texte ne colle pas au cadre. */
+.br-relief--bordure :is(.br-etape-image, .br-member) {
+	padding-bottom: 1.1rem !important;
+	overflow: hidden;
+}
+.br-relief--bordure :is(.br-etape-image, .br-member) > :not(.br-etape-media, .wp-block-image) {
+	padding-left: 1.1rem;
+	padding-right: 1.1rem;
+}
+@media (max-width: 600px) {
+	.br-relief--bordure :is(.br-etape-image, .br-member) > :not(.br-etape-media, .wp-block-image) {
+		padding-left: .7rem;
+		padding-right: .7rem;
+	}
+}
 /* Sur fond sombre, la bordure prend la couleur du texte clair. */
 .br-relief--bordure :is(.has-sombre-background-color, .has-secondaire-background-color, .has-texte-background-color) :is(.br-card, .br-fait, .br-situation, .br-modele, .br-tarif-ligne, .br-avis-court, .br-project, .br-tuile) {
 	border-color: var(--wp--preset--color--fond) !important;

@@ -625,7 +625,8 @@
 				"br-formules--bandes",
 				"br-services--apercu",
 				"br-services--pile",
-				"br-deroule--pile"
+				"br-deroule--pile",
+				"br-chiffres-liste"
 			]
 		},
 		"marge-droite": {
@@ -654,7 +655,8 @@
 				"br-formules--bandes",
 				"br-services--apercu",
 				"br-services--pile",
-				"br-deroule--pile"
+				"br-deroule--pile",
+				"br-chiffres-liste"
 			]
 		}
 	}

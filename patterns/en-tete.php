@@ -41,7 +41,7 @@ if ( 'barre-infos' === $v ) :
 		$infos[] = '<span>' . esc_html( $d[0] . ' dès ' . $d[1] ) . '</span>';
 	}
 	if ( $zone ) {
-		$infos[] = '<span class="br-infos-zone">' . esc_html( 'Intervention à ' . $zone[0] . ( count( $zone ) > 1 ? ' et alentours' : '' ) ) . '</span>';
+		$infos[] = '<span class="br-infos-zone">' . esc_html( 'À ' . $zone[0] . ( count( $zone ) > 1 ? ' et alentours' : '' ) ) . '</span>';
 	}
 	?>
 <!-- wp:html -->
