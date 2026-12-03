@@ -2320,22 +2320,38 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	opacity: 1;
 }
 
-/* Bande qui défile : la rangée doublée glisse en boucle (familles.js) ; fondu sur les bords. */
+/* Bande qui défile : une fenêtre fixe, centrée, dans laquelle la rangée glisse en boucle (familles.js).
+   Le fondu est sur la fenêtre, pas sur la rangée qui bouge : il y a toujours autant de logos de chaque côté du milieu. */
 .br-partenaires--defile {
 	overflow: hidden;
+}
+.br-partenaires--defile .br-logos-fenetre {
+	max-width: min(100%, 1040px);
+	margin-left: auto;
+	margin-right: auto;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 .br-partenaires--defile .br-logos {
 	flex-wrap: nowrap !important;
 	justify-content: flex-start !important;
-	-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-	mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 .br-partenaires--defile .br-logos > figure {
 	flex: 0 0 auto;
 }
 .br-partenaires--defile .br-logos.br-logos--actif {
 	width: max-content;
+	max-width: none !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	gap: 0 !important;
 	animation: br-logos-defile 40s linear infinite;
+}
+.br-partenaires--defile .br-logos.br-logos--actif > figure {
+	margin: 0 !important;
+	padding: 0 1.75rem;
+	box-sizing: content-box;
 }
 .br-partenaires--defile:is(:hover, :focus-within, .br-logos--pause) .br-logos.br-logos--actif {
 	animation-play-state: paused;
@@ -2348,12 +2364,11 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-partenaires--defile .br-logos:not(.br-logos--actif) {
 	flex-wrap: wrap !important;
 	justify-content: center !important;
-	-webkit-mask-image: none;
-	mask-image: none;
 }
 .br-partenaires--defile .br-ouv-pause {
 	top: 50%;
 	bottom: auto;
+	right: max(.5rem, calc(50% - 520px - 3.5rem));
 	transform: translateY(-50%);
 	width: 44px;
 	height: 44px;

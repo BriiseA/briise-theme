@@ -242,17 +242,28 @@
 		if ( ! rangee || calme || rangee.classList.contains( 'br-logos--actif' ) || rangee.children.length < 3 ) {
 			return;
 		}
-		Array.prototype.slice.call( rangee.children ).forEach( function ( logo ) {
-			var copie = logo.cloneNode( true );
-			copie.setAttribute( 'aria-hidden', 'true' );
-			copie.querySelectorAll( 'img' ).forEach( function ( img ) {
-				img.setAttribute( 'alt', '' );
+		// Une fenêtre fixe, centrée : seule la rangée bouge, le fondu reste sur la fenêtre.
+		var fenetre = document.createElement( 'div' );
+		fenetre.className = 'br-logos-fenetre';
+		rangee.parentNode.insertBefore( fenetre, rangee );
+		fenetre.appendChild( rangee );
+		var originaux = Array.prototype.slice.call( rangee.children );
+		// Chaque moitié de la rangée doit remplir la fenêtre, sinon un vide apparaît d'un côté en fin de course.
+		var largeurSerie = Math.max( rangee.scrollWidth, 1 );
+		var repetitions = Math.min( 6, Math.max( 1, Math.ceil( fenetre.clientWidth / largeurSerie ) ) );
+		for ( var i = 0; i < repetitions * 2 - 1; i++ ) {
+			originaux.forEach( function ( logo ) {
+				var copie = logo.cloneNode( true );
+				copie.setAttribute( 'aria-hidden', 'true' );
+				copie.querySelectorAll( 'img' ).forEach( function ( img ) {
+					img.setAttribute( 'alt', '' );
+				} );
+				copie.querySelectorAll( 'a' ).forEach( function ( a ) {
+					a.setAttribute( 'tabindex', '-1' );
+				} );
+				rangee.appendChild( copie );
 			} );
-			copie.querySelectorAll( 'a' ).forEach( function ( a ) {
-				a.setAttribute( 'tabindex', '-1' );
-			} );
-			rangee.appendChild( copie );
-		} );
+		}
 		rangee.classList.add( 'br-logos--actif' );
 		boutonPause( section, function () {
 			section.classList.add( 'br-logos--pause' );
