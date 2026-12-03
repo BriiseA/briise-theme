@@ -36,10 +36,14 @@
 }
 
 /* 2. Galets vivants */
-.br-hero .wp-block-image {
+/* Le visuel du hero flotte et suit la souris, seulement quand il est posé dans la page.
+   Jamais sur une photo qui touche les bords (bannière, diaporama, biais, moitié, géant) : en bougeant,
+   elle laisserait voir le fond de la page. Au choix, dans « Classes CSS additionnelles » du bloc :
+   br-fixe coupe le mouvement, br-mouvement l'ajoute à une section qui n'en a pas. */
+:is(.br-hero:not(.br-fixe, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais, .br-ouverture--moitie, .br-ouverture--geant), .br-mouvement:not(.br-fixe)) .wp-block-image {
 	animation: br-float 7s ease-in-out infinite;
 }
-.br-hero .wp-block-image img {
+:is(.br-hero:not(.br-fixe, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais, .br-ouverture--moitie, .br-ouverture--geant), .br-mouvement:not(.br-fixe)) .wp-block-image img {
 	transform: translate(calc(var(--br-mx, 0) * 22px), calc(var(--br-my, 0) * 18px));
 	transition: transform .8s cubic-bezier(.2, .7, .2, 1);
 }

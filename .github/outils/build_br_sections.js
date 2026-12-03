@@ -170,7 +170,7 @@ add('services', 'offre', 'Services (9 versions)', 'Vos services, chacun avec sa 
 // Une vidéo (bloc Vidéo) peut remplacer la photo dans n'importe quelle version.
 const PHOTOS_OUVERTURE = ['banniere', 'paysage', 'paysage-2', 'carre'];
 const PhotoOuverture = (name, alt) => cb('core/image', { url: IMG(name), alt: fr(alt || 'Photo à remplacer : votre meilleure réalisation, ou vous au travail'), sizeSlug: 'full', linkDestination: 'none', className: 'br-ouv-photo' });
-const VERSIONS_OUVERTURE = ['cote', 'banniere', 'biais', 'moitie', 'arche', 'geant', 'diaporama', 'tuiles', 'mots', 'agrandi'];
+const VERSIONS_OUVERTURE = ['cote', 'banniere', 'biais', 'moitie', 'arche', 'geant', 'diaporama', 'mots', 'agrandi'];
 // Petite photo glissée dans le titre (version « mots ») ; décorative, masquée dans les autres versions.
 const PhotoMot = (name) => `<img class="br-mot-photo" src="${IMG(name)}" alt=""/>`;
 const titreOuverture = (titre, motsPhotos) => {
@@ -205,7 +205,7 @@ const ouverture = ({ version = 'cote', pastille = 'Votre métier · Votre ville'
   ]);
 };
 
-add('ouverture', 'ouverture', 'Ouverture (10 versions)', 'Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause.',
+add('ouverture', 'ouverture', 'Ouverture (9 versions)', 'Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause.',
   ouverture());
 add('ouverture-bande', 'ouverture', 'Ouverture avec bande de services', 'La même ouverture, avec en bas vos services en grand sur une bande qui défile doucement (pause au survol, au clavier ou avec le bouton). Les noms viennent de vos pages de service : vérifiez qu’il y en a au moins quatre, ou retirez les noms en trop.',
   ouverture({ version: 'banniere', bande: true }));
@@ -696,19 +696,6 @@ const deuxPortes = ({
 add('ouverture-deux-portes', 'ouverture', 'Deux portes : urgent ou projet', 'Quand les visiteurs arrivent avec deux besoins très différents, une urgence ou un projet : dès l’arrivée, deux chemins. « C’est urgent » : l’appel en grand, les pannes courantes qui mènent à leur page, le geste à faire en attendant. « J’ai un projet » : une photo et la demande de devis. Le téléphone vient de Mon entreprise.',
   deuxPortes());
 
-add('ouverture-mosaique', 'ouverture', 'Accueil en mosaïque de réalisations', 'La preuve dès l’arrivée : le titre et les boutons à gauche, trois réalisations récentes à droite, chacune avec son ouvrage et sa commune. Chaque photo mène aux réalisations.',
-  Section('br-ouv-mosaique', [Box('br-ouv-mosaique-grille', [
-    Box('br-ouv-mosaique-texte', [
-      P('Votre métier · Votre ville', 'br-pastille'),
-      H('Nos derniers ouvrages, posés près de chez vous', 1, null, { fontSize: 'xx-large' }),
-      Lead('Chaque projet est dessiné pour sa pièce. Voici les trois derniers, avec leur commune.'),
-      MainBtns(['Toutes nos réalisations', URL('realisations')]),
-    ]),
-    Box('br-ouv-tuile br-ouv-tuile--haute', [ImgLien('portrait', 'Photo à remplacer : une réalisation récente', URL('realisations')), P('Type d’ouvrage, commune', 'br-ouv-legende')]),
-    Box('br-ouv-tuile', [ImgLien('carre', 'Photo à remplacer : une autre réalisation', URL('realisations')), P('Type d’ouvrage, commune', 'br-ouv-legende')]),
-    Box('br-ouv-tuile', [ImgLien('carre-2', 'Photo à remplacer : une troisième réalisation', URL('realisations')), P('Type d’ouvrage, commune', 'br-ouv-legende')]),
-  ])]));
-
 add('ouverture-carte', 'ouverture', 'Grande photo et carte de garanties', 'Une grande photo pleine largeur avec le titre, puis une carte posée à cheval sur la section suivante : trois faits vérifiables (délai, ancienneté, garantie) et le bouton d’action.',
   [
     cb('core/cover', {
@@ -1025,8 +1012,8 @@ const COMPARAISON_EXEMPLES = [
   ['On vous presse de décider', 'Le temps de réfléchir, sans relance insistante'],
   ['Plus personne une fois payé', 'Joignable après la prestation, si besoin'],
 ];
-const VERSIONS_COMPARAISON = ['colonnes', 'lignes'];
-const comparaison = ({ version = 'colonnes', label = 'Pourquoi nous', titre = 'Ce que vous évitez avec nous', chapo = 'Ce qui agace le plus dans votre métier, et ce que vous faites autrement. Des faits que vous tenez, jamais un concurrent nommé.', tetes = ['Ce qu’on voit souvent', 'Avec nous'], items = COMPARAISON_EXEMPLES, photo = 'paysage', position = 'geant' } = {}) =>
+const VERSIONS_COMPARAISON = ['colonnes', 'lignes', 'photo'];
+const comparaison = ({ version = 'photo', label = 'Pourquoi nous', titre = 'Ce que vous évitez avec nous', chapo = 'Ce qui agace le plus dans votre métier, et ce que vous faites autrement. Des faits que vous tenez, jamais un concurrent nommé.', tetes = ['Ce qu’on voit souvent', 'Avec nous'], items = COMPARAISON_EXEMPLES, photo = 'paysage', position = 'geant' } = {}) =>
   Section(`br-comparaison br-comparaison--${version}${position ? ' br-titre--' + position : ''}`, [
     Head([Label(label), H(titre, 2), ...(chapo ? [Lead(chapo)] : [])]),
     Box('br-comparaison-corps', [
@@ -1037,7 +1024,7 @@ const comparaison = ({ version = 'colonnes', label = 'Pourquoi nous', titre = 'C
       ]),
     ]),
   ]);
-add('comparaison', 'confiance', 'Ce que vous évitez avec nous (2 versions)', 'Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes ou lignes face à face. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent.',
+add('comparaison', 'confiance', 'Ce que vous évitez avec nous (3 versions)', 'Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes ou lignes face à face. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent.',
   comparaison());
 
 /* ----- Familles « Preuves » (suite) : galerie, logos, avant / après ----------------------- */

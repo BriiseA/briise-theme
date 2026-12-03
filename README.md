@@ -210,7 +210,7 @@ Dans l'éditeur : bouton « + » > Compositions > catégories « Sections · …
 
 | Famille | Sections |
 | --- | --- |
-| Ouverture | Ouverture (10 versions), Ouverture avec bande de services, Liste des prestations qui change la photo, Titre centré et photos en éventail, En-tête de page avec photo, En-tête de page avec trois photos, En-tête bandeau photo pleine largeur, En-tête de page avec fil d'Ariane |
+| Ouverture | Ouverture (9 versions), Ouverture avec bande de services, Liste des prestations qui change la photo, Titre centré et photos en éventail, En-tête de page avec photo, En-tête de page avec trois photos, En-tête bandeau photo pleine largeur, En-tête de page avec fil d'Ariane |
 | Offre et tarifs | Où se passe la prestation, Faits concrets avec icônes, Ce que vous recevez, Pourquoi ce prix : le temps passé, Carte cadeau, Tarifs en liste avec photos, Ce que ça change, en photos ; Quel modèle choisir, en cartes ; Services (7 versions), Service détaillé alterné, Tableau comparatif, Grille de tarifs en cartes, Tableau de tarifs simple |
 | Confiance et preuves | Avis (5 versions), Chiffres (5 versions), Ce que vous évitez avec nous (2 versions), Galerie (5 versions), Logos (4 versions), Avant / après (3 versions), Dernières réalisations et Réalisations de ce service (automatiques, 4 versions), Toutes les réalisations avec filtres, Galerie de réalisations filtrable, Réalisations en grille (à la main), Une réalisation racontée, Une journée racontée en photos, Engagements (3 versions), Bande de preuves qui défile, Qualifications et assurances, Garanties et documents à télécharger |
 | Parcours et FAQ | Étapes en photos, numérotées ; Déroulé et prix, en photos ; Étapes numérotées, FAQ en accordéon, Horaires et planning |

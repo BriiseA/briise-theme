@@ -649,9 +649,10 @@
 	order: 1;
 }
 
-/* À droite : le titre au bord droit, le lien à gauche. */
+/* À droite : le titre et son lien au bord droit (le lien ne reste plus seul à gauche). */
 .br-titre--droite > .br-section-head {
-	flex-direction: row-reverse !important;
+	flex-direction: column !important;
+	align-items: flex-end !important;
 }
 .br-titre--droite > .br-section-head > :is(h2, .br-lead) {
 	text-align: right;
@@ -1016,6 +1017,13 @@
 	transform: translateX(-12px);
 }
 
+/* Une photo qui touche les bords n'est jamais arrondie : le coin laisserait voir le fond de la page.
+   (La règle générale « .br-section .wp-block-image img » arrondit toute photo d'une section.) */
+.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--moitie, .br-ouverture--geant, .br-chiffres--photo) .wp-block-image img,
+.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-chiffres--photo) .wp-block-image {
+	border-radius: 0 !important;
+}
+
 /* ----- Bannière et diaporama : la photo sur toute la largeur, le texte posé dessus ----- */
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) {
 	min-height: min(92vh, 52rem);
@@ -1026,6 +1034,11 @@
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) > .br-ouv-grille {
 	width: 100%;
 	position: static;
+	/* Sur grand écran, le texte se cale sur la gauche de la photo (là où elle est vide), pas sur la colonne centrale. */
+	max-width: none !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	padding-left: clamp(0rem, 6vw, 7rem);
 }
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media {
 	position: absolute !important;
@@ -2097,6 +2110,80 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	}
 }
 
+/* Sur la photo : la photo remplit le fond, sous un voile sombre ; « ce qu'on voit souvent » en verre
+ * sombre, votre colonne en clair par-dessus. Sur mobile, chaque sujet devient une paire empilée. */
+.br-comparaison--photo .br-comparaison-corps {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	padding: clamp(1.25rem, 4vw, 3.5rem);
+	border-radius: var(--wp--custom--rayon--photo, var(--wp--custom--rayon--grand));
+}
+.br-comparaison--photo .br-comparaison-photo {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 0;
+}
+.br-comparaison--photo .br-comparaison-photo::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(10, 10, 10, .42), rgba(10, 10, 10, .66));
+}
+.br-comparaison--photo .br-comparaison-table {
+	column-gap: clamp(.75rem, 2vw, 1.5rem);
+	max-width: 62rem;
+	margin-inline: auto !important;
+}
+.br-comparaison--photo .br-comparaison-autres {
+	background: rgba(10, 10, 10, .42);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	color: #fff;
+	border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+.br-comparaison--photo .br-comparaison-ligne:not(.br-comparaison-tetes) > .br-comparaison-autres::before {
+	background: rgba(255, 255, 255, .18);
+	color: #fff;
+}
+.br-comparaison--photo .br-comparaison-nous {
+	background: var(--wp--preset--color--clair);
+	color: var(--wp--preset--color--texte);
+	border-bottom: 1px solid color-mix(in srgb, var(--wp--preset--color--texte) 10%, transparent);
+}
+.br-comparaison--photo .br-comparaison-tetes > p {
+	border-radius: var(--wp--custom--rayon--grand) var(--wp--custom--rayon--grand) 0 0;
+	border-bottom: 0;
+}
+.br-comparaison--photo .br-comparaison-ligne:last-child > p {
+	padding-bottom: 1.4rem;
+	border-bottom: 0;
+	border-radius: 0 0 var(--wp--custom--rayon--grand) var(--wp--custom--rayon--grand);
+}
+@media (max-width: 781px) {
+	.br-comparaison--photo .br-comparaison-corps {
+		padding: 1rem;
+	}
+	.br-comparaison--photo .br-comparaison-table {
+		grid-template-columns: 1fr;
+		row-gap: .75rem;
+	}
+	.br-comparaison--photo .br-comparaison-tetes {
+		display: none;
+	}
+	.br-comparaison--photo .br-comparaison-ligne:not(.br-comparaison-tetes) {
+		display: block;
+		overflow: hidden;
+		border-radius: var(--wp--custom--rayon--grand);
+	}
+	.br-comparaison--photo .br-comparaison-ligne > p,
+	.br-comparaison--photo .br-comparaison-ligne:last-child > p {
+		border-radius: 0;
+		border-bottom: 0;
+	}
+}
+
 /* ===== Galerie (famille) ================================================================
  * Une galerie WordPress (.br-galeries-photos, aussi .br-mosaique) ; chaque photo s'agrandit au clic.
  * « Mosaïque » garde la forme d'origine ; les autres versions la remplacent.
@@ -3007,3 +3094,20 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 
 /* Étapes en photos : le bouton après les étapes respire et se centre sous la rangée. */
 .br-etapes-images > .wp-block-buttons { margin-top: var(--wp--preset--spacing--50) !important; justify-content: center; }
+
+/* Bannière sur téléphone : le sujet de la photo reste visible en haut, le texte se pose en bas sur un dégradé vertical.
+   Le point de focalisation se règle avec --br-focus (ex. style="--br-focus: 30% 40%"). */
+@media (max-width: 781px) {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama) {
+		min-height: min(88vh, 40rem);
+		align-items: flex-end;
+	}
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media img {
+		object-fit: cover;
+		object-position: var(--br-focus, 68% 30%);
+	}
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media::after,
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama):is(.br-titre--droite, .br-titre--centre) .br-ouv-media::after {
+		background: linear-gradient(180deg, rgba(15, 16, 18, .05) 0%, rgba(15, 16, 18, .25) 30%, rgba(15, 16, 18, .85) 72%, rgba(15, 16, 18, .92) 100%);
+	}
+}

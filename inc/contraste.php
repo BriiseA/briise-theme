@@ -75,6 +75,35 @@ function briise_contrastes_insuffisants() {
 	return $echecs;
 }
 
+/**
+ * Fonds voisins presque identiques (ex. deux gris à 5 % d'écart) : posés côte à côte, deux sections se lisent
+ * comme un seul bloc. Retourne la liste des couples dont le contraste est sous 1,07:1.
+ */
+function briise_fonds_trop_proches() {
+	$palette = array();
+	$global  = wp_get_global_settings( array( 'color', 'palette' ) );
+	foreach ( array( 'theme', 'custom' ) as $origine ) {
+		foreach ( (array) ( $global[ $origine ] ?? array() ) as $c ) {
+			$palette[ $c['slug'] ] = $c['color'];
+		}
+	}
+	$noms = array();
+	foreach ( (array) ( $global['theme'] ?? array() ) as $c ) {
+		$noms[ $c['slug'] ] = $c['name'];
+	}
+	$proches = array();
+	foreach ( array( array( 'fond', 'surface' ), array( 'surface', 'nuance' ), array( 'fond', 'nuance' ) ) as $c ) {
+		if ( ! isset( $palette[ $c[0] ], $palette[ $c[1] ] ) ) {
+			continue;
+		}
+		$r = briise_contraste( $palette[ $c[0] ], $palette[ $c[1] ] );
+		if ( null !== $r && $r < 1.07 && strtolower( $palette[ $c[0] ] ) !== strtolower( $palette[ $c[1] ] ) ) {
+			$proches[] = sprintf( '« %s » et « %s »', $noms[ $c[0] ] ?? $c[0], $noms[ $c[1] ] ?? $c[1] );
+		}
+	}
+	return $proches;
+}
+
 add_action( 'admin_notices', function () {
 	$ecran = get_current_screen();
 	if ( ! current_user_can( 'edit_theme_options' ) || ! $ecran || ! in_array( $ecran->id, array( 'dashboard', 'toplevel_page_briise-entreprise', 'themes' ), true ) ) {

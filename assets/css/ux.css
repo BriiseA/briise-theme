@@ -194,3 +194,9 @@ html { scroll-padding-top: 6.5rem; }
 .br-planning td:last-child { width: 1%; }
 .br-planning td, .br-planning th { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .br-planning { overflow-x: auto; }
+
+/* Titres et textes : pas de mot seul sur la dernière ligne.
+   « balance » répartit un titre sur des lignes de longueur proche ; « pretty » évite l'orphelin dans un paragraphe.
+   Pas de texte justifié : sur un écran étroit il ouvre des trous entre les mots. */
+:is(h1, h2, h3, h4, .wp-block-heading, .wp-block-post-title, .br-statement, .br-quote, .br-lead) { text-wrap: balance; }
+:is(p, li, figcaption, blockquote) { text-wrap: pretty; }

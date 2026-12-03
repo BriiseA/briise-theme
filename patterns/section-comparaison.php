@@ -9,7 +9,7 @@
 $briise = briise_theme_entreprise();
 ?>
 <!-- wp:group {"align":"full","className":"br-section br-comparaison br-comparaison\u002d\u002dcolonnes br-titre\u002d\u002dgeant","layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull br-section br-comparaison br-comparaison--colonnes br-titre--geant"><!-- wp:group {"className":"br-head","layout":{"type":"default"}} -->
+<div class="wp-block-group alignfull br-section br-comparaison br-comparaison--photo br-titre--geant"><!-- wp:group {"className":"br-head","layout":{"type":"default"}} -->
 <div class="wp-block-group br-head"><!-- wp:paragraph {"className":"br-label"} -->
 <p class="br-label">Pourquoi nous</p>
 <!-- /wp:paragraph -->

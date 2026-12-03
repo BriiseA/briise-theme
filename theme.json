@@ -69,7 +69,7 @@
 			]
 		},
 		"typography": {
-			"customFontSize": false,
+			"customFontSize": true,
 			"dropCap": false,
 			"defaultFontSizes": false,
 			"fluid": false,
@@ -138,6 +138,11 @@
 					"size": "clamp(1.6rem, 2.6vw, 2.1rem)"
 				},
 				{
+					"slug": "titre-moyen",
+					"name": "Titre moyen",
+					"size": "clamp(1.9rem, 3.6vw, 2.8rem)"
+				},
+				{
 					"slug": "xx-large",
 					"name": "Titre",
 					"size": "clamp(2.2rem, 4.4vw, 3.6rem)"
@@ -146,6 +151,11 @@
 					"slug": "huge",
 					"name": "Titre principal",
 					"size": "clamp(2.8rem, 6.6vw, 5.8rem)"
+				},
+				{
+					"slug": "titre-geant",
+					"name": "Titre géant",
+					"size": "clamp(3.2rem, 8vw, 7.5rem)"
 				}
 			]
 		},

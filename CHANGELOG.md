@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 1.21.1
+
+- **Comparaison « Sur la photo ».** « Ce que vous évitez avec nous » peut se poser sur une grande photo sous un voile sombre : « ce qu’on voit souvent » en verre sombre à gauche, votre colonne en clair à droite. Sur téléphone, chaque sujet devient une paire empilée. C’est maintenant la version par défaut de la section ; « Deux colonnes » et « Lignes face à face » restent disponibles.
+- **Deux ouvertures retirées de la liste.** « Mosaïque en tuiles » (version d’ouverture) et « Accueil en mosaïque de réalisations » (modèle d’ouverture) ne sont plus proposées. Le style reste dans le thème : un site qui les utilise déjà s’affiche comme avant.
+- **Fonds trop proches.** Le contrôle de contraste signale deux fonds voisins presque identiques (écart sous 1,07:1), qui se liraient comme un seul bloc.
+- **Note et avis Google repris de Mon entreprise.** Les repères [note] et [nombre] sont remplacés par les vraies valeurs quand elles sont renseignées, jamais inventées.
+- **Corrections de mise en page** vues en composant les sites de test (tailles de titres, mouvement, espacements, détection des têtes de page à titre H1).
+
 ## 1.21.0
 
 - **Plus de contrôle anti-ressemblance.** L’outil qui refusait une combinaison d’habillage trop proche des sites déjà livrés est retiré. L’habillage se choisit d’après le métier et la revue du site, pas d’après les sites précédents. Le catalogue des pièces (`variantes.json`) reste.

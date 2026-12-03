@@ -334,7 +334,7 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
 .br-ft--grand-appel { background: var(--wp--preset--color--surface); color: var(--wp--preset--color--texte); }
 .br-ft-appel { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 3rem; align-items: end; }
 .br-ft-amorce { margin: 0 0 .75rem; font-size: 1.1rem; color: var(--wp--preset--color--texte-doux); }
-.br-ft-tel-geant { display: block; font-family: var(--wp--preset--font-family--titres); font-size: clamp(2.6rem, 8vw, 7rem); font-weight: 700; line-height: .95; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.br-ft-tel-geant { display: block; font-family: var(--wp--preset--font-family--titres); font-size: clamp(2.2rem, 5vw, 4.6rem); font-weight: 700; line-height: .95; letter-spacing: -.02em; text-decoration: none; max-width: 100%; overflow-wrap: anywhere; }
 .br-ft-horaires { margin-top: 1rem; font-size: .95rem; }
 .br-ft-appel-droite { display: flex; flex-direction: column; gap: .75rem; }
 .br-ft .wp-element-button.br-ft-bouton--grand { width: 100%; min-height: 64px; font-size: 1.15rem; }
@@ -515,3 +515,19 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
 .br-header--menu-plein .is-menu-open .wp-block-navigation__responsive-container-content,
 .br-header--menu-plein .is-menu-open .wp-block-navigation__container,
 .br-header--menu-plein .is-menu-open .wp-block-navigation-item { align-items: flex-start !important; justify-content: flex-start !important; text-align: left; width: 100%; }
+
+/* En-tête classique sans logo image : un nom long ne doit jamais renvoyer le menu sur deux lignes.
+   Le menu garde ses entrées sur une ligne, c'est le nom du site qui passe sur deux lignes si besoin. */
+@media (min-width: 782px) {
+	.br-header .br-nav,
+	.br-header .br-nav .wp-block-navigation__container { flex-wrap: nowrap !important; }
+	.br-header .br-nav .wp-block-navigation-item__content { white-space: nowrap; }
+	.br-header .br-header-inner:not(.br-header-grille) { gap: 1.5rem; }
+	.br-header .br-header-inner > .wp-block-site-title,
+	.br-header .br-header-inner > .wp-block-site-logo { min-width: 0; flex: 0 1 auto; }
+	.br-header .br-header-right { flex-shrink: 0; }
+}
+/* Entre tablette et petit ordinateur, on garde l'icône du téléphone et on masque le numéro pour laisser la place au menu. */
+@media (min-width: 782px) and (max-width: 1180px) {
+	.br-header-inner:not(.br-header-grille) .br-header-tel-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

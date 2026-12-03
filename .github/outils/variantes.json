@@ -21,13 +21,11 @@
       "arche": "existe",
       "geant": "existe",
       "diaporama": "existe",
-      "tuiles": "existe",
       "mots": "existe",
       "agrandi": "existe",
       "choix-prestation": "existe",
       "eventail": "existe",
       "deux-portes": "existe",
-      "mosaique": "existe",
       "carte": "existe",
       "avant-apres": "existe",
       "demande": "existe"
@@ -118,8 +116,7 @@
     ],
     "realisations": [
       "realisations-galerie",
-      "realisation-racontee",
-      "ouverture-mosaique"
+      "realisation-racontee"
     ],
     "ou-en-etes-vous": [
       "orientation",

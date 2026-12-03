@@ -83,6 +83,15 @@ function briise_kit_remplir( $markup, $liens = array(), $pages = array(), $titre
 	$markup = preg_replace_callback( '/\{\{URL:([a-z0-9-]*)\}\}/', function ( $m ) use ( $url ) {
 		return esc_url( '' === $m[1] ? home_url( '/' ) : $url( $m[1] ) );
 	}, $markup );
+	// Note et nombre d'avis Google : repris de Mon entreprise quand ils sont renseignés (vraies valeurs, jamais inventées).
+	// Sinon les repères [note] et [nombre] restent, pour être remplacés à la main.
+	$r = function_exists( 'briise_reglage' ) ? (array) briise_reglage( 'briise_entreprise' ) : array();
+	if ( ! empty( $r['avis_note'] ) ) {
+		$markup = str_replace( '[note]', esc_html( $r['avis_note'] ), $markup );
+	}
+	if ( ! empty( $r['avis_nombre'] ) ) {
+		$markup = str_replace( '[nombre]', esc_html( (string) (int) $r['avis_nombre'] ), $markup );
+	}
 	return briise_photos_ids( str_replace(
 		array( '{{CTA_LABEL}}', '{{CTA}}', '{{TITRE}}' ),
 		array( esc_html( $e['cta_label'] ), esc_url( $e['cta_url'] ), esc_html( '' !== $titre ? $titre : 'Le titre de la page' ) ),
@@ -400,7 +409,7 @@ function briise_plan_installer( $plan ) {
 			) ) );
 			if ( ! empty( $p['template'] ) && in_array( $p['template'], array( 'page-sans-titre', 'page-atterrissage' ), true ) ) {
 				update_post_meta( $id, '_wp_page_template', $p['template'] );
-			} elseif ( preg_match( '/br-page-head|br-banniere|br-hero|br-tete/', $p['markup'] ) ) {
+			} elseif ( preg_match( '/br-page-head|br-banniere|br-hero|br-tete|<h1[\s>]/', $p['markup'] ) ) {
 				update_post_meta( $id, '_wp_page_template', 'page-sans-titre' );
 			}
 		}
@@ -527,7 +536,7 @@ function briise_plan_installer( $plan ) {
 	}
 	$exemples = array( 'portrait', 'paysage', 'paysage-2', 'carre', 'carre-2', 'carre-3', 'banniere', 'avant', 'apres', 'logo-1', 'logo-2', 'logo-3', 'logo-4', 'logo-5' );
 	$absentes = array_values( array_diff( array_keys( $GLOBALS['briise_photos_absentes'] ?? array() ), $exemples ) );
-	return array( 'crees' => array_values( wp_list_pluck( $crees, 'titre' ) ), 'gardes' => $gardes, 'manquants' => array_keys( $manquants ), 'realisations' => $realisations, 'photos_absentes' => $absentes, 'polices_absentes' => $polices_absentes, 'logos_absents' => $logos_absents, 'contrastes' => $contrastes, 'ambiance_ignoree' => ! empty( $plan['ambiance'] ) );
+	return array( 'crees' => array_values( wp_list_pluck( $crees, 'titre' ) ), 'gardes' => $gardes, 'manquants' => array_keys( $manquants ), 'realisations' => $realisations, 'photos_absentes' => $absentes, 'polices_absentes' => $polices_absentes, 'logos_absents' => $logos_absents, 'contrastes' => $contrastes, 'fonds_proches' => function_exists( 'briise_fonds_trop_proches' ) ? briise_fonds_trop_proches() : array(), 'ambiance_ignoree' => ! empty( $plan['ambiance'] ) );
 }
 
 /**
@@ -798,6 +807,9 @@ function briise_onglet_demarrage() {
 			}
 			if ( ! empty( $r['polices_absentes'] ) ) {
 				echo '<p><strong>Polices introuvables</strong> (celles de base du thème restent en place) : ' . esc_html( implode( ', ', $r['polices_absentes'] ) ) . '. Téléversez-les dans Apparence &gt; Éditeur &gt; Styles &gt; Typographie &gt; Gérer les polices, puis choisissez-les dans Mon entreprise &gt; Apparence &gt; Polices.</p>';
+			}
+			if ( ! empty( $r['fonds_proches'] ) ) {
+				echo '<p><strong>Fonds trop proches</strong> : ' . esc_html( implode( ' ; ', $r['fonds_proches'] ) ) . '. Deux sections voisines avec ces fonds se lisent comme un seul bloc. Éloignez-les dans la clé « couleurs » du fichier (par exemple un gris de repère plus soutenu).</p>';
 			}
 			if ( ! empty( $r['contrastes'] ) ) {
 				echo '<p><strong>Couleurs difficiles à lire</strong> (contraste sous 4,5:1) : ' . esc_html( implode( ' ; ', $r['contrastes'] ) ) . '. Corrigez la clé « couleurs » du fichier, ou la couleur dans Apparence &gt; Éditeur &gt; Styles &gt; Couleurs.</p>';

@@ -378,7 +378,11 @@
 .br-suite-liste li::before{content:counter(br-suite);position:absolute;left:0;top:-.1rem;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;background:var(--wp--preset--color--accent);color:var(--wp--preset--color--fond);font-weight:700;font-size:.85rem}
 .br-suite .br-appel{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding-top:1.25rem;border-top:1px solid color-mix(in srgb,var(--wp--preset--color--texte) 14%,transparent)}
 .br-suite .br-appel-intro{color:var(--wp--preset--color--texte-doux)}
-@media (min-width:782px){.br-form-etapes-section .br-suite{position:sticky;top:6rem;height:auto!important}.br-form-etapes-section .wp-block-column:has(>.br-suite){align-self:flex-start}}
+@media (min-width:1024px){.br-form-etapes-section .br-suite{position:sticky;top:6rem;height:auto!important}.br-form-etapes-section .wp-block-column:has(>.br-suite){align-self:flex-start}}
+/* Formulaire en étapes : la mise en page suit la largeur de la zone, pas celle de l'écran. Le formulaire prend la place, la carte « Ce qui se passe ensuite » se range à côté s'il reste 20 rem, sinon dessous. */
+.br-form-etapes-section .wp-block-columns{flex-wrap:wrap!important;gap:var(--wp--preset--spacing--50)!important;align-items:flex-start}
+.br-form-etapes-section .wp-block-columns>.wp-block-column:first-child{flex:1 1 30rem!important;min-width:0}
+.br-form-etapes-section .wp-block-columns>.wp-block-column:last-child{flex:0 1 20rem!important;min-width:0}
 
 /* Préparez votre demande */
 .br-prepa-liste{display:flex;flex-direction:column;gap:0;border-top:1px solid color-mix(in srgb,var(--wp--preset--color--texte) 14%,transparent)}
@@ -491,3 +495,7 @@
 @media (min-width: 782px) {
 	.br-mosaique-plus { display: none; }
 }
+/* Page de demande de devis : titre de taille moyenne, peu d'espace au-dessus, introduction sur toute la largeur. */
+.br-form-etapes-section{padding-top:clamp(1.25rem,3vw,2.5rem)!important}
+.br-form-tete{margin-bottom:var(--wp--preset--spacing--40)}
+.br-form-tete :is(.br-lead,p){max-width:none!important}

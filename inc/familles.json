@@ -35,10 +35,6 @@
 					"Diaporama",
 					"La photo sur toute la largeur, et les quatre photos de la section qui changent en fondu toutes les 6 secondes (bouton pause). Le titre et le bouton restent fixes."
 				],
-				"tuiles": [
-					"Mosaïque en tuiles",
-					"Le texte dans une grande tuile, trois photos autour (ou deux photos et la carte d’infos). Le style « bento », très actuel."
-				],
 				"mots": [
 					"Titre avec photos",
 					"De petites photos arrondies glissées entre les mots du titre, tout au centre. Style magazine, pour un titre court."
@@ -181,7 +177,7 @@
 			"nom": "Comparaison",
 			"classe": "br-comparaison",
 			"section": "comparaison",
-			"defaut": "colonnes",
+			"defaut": "photo",
 			"variantes": {
 				"colonnes": [
 					"Deux colonnes",
@@ -190,6 +186,10 @@
 				"lignes": [
 					"Lignes face à face",
 					"La photo à gauche, une ligne par sujet : ce qu’on voit souvent, puis ce que vous faites."
+				],
+				"photo": [
+					"Sur la photo",
+					"La photo en grand sous un voile sombre, les deux colonnes posées dessus : la vôtre en clair, mise en avant."
 				]
 			}
 		},
@@ -613,6 +613,7 @@
 				"br-services--onglets",
 				"br-temoignages--defile",
 				"br-comparaison--colonnes",
+				"br-comparaison--photo",
 				"forme=\"galerie\"",
 				"br-galeries--bande",
 				"br-projets--defile",
@@ -643,6 +644,7 @@
 				"br-services--onglets",
 				"br-temoignages--defile",
 				"br-comparaison--colonnes",
+				"br-comparaison--photo",
 				"forme=\"galerie\"",
 				"br-galeries--bande",
 				"br-projets--defile",
