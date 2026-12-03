@@ -6,6 +6,8 @@
 - **Deux ouvertures retirées de la liste.** « Mosaïque en tuiles » (version d’ouverture) et « Accueil en mosaïque de réalisations » (modèle d’ouverture) ne sont plus proposées. Le style reste dans le thème : un site qui les utilise déjà s’affiche comme avant.
 - **Fonds trop proches.** Le contrôle de contraste signale deux fonds voisins presque identiques (écart sous 1,07:1), qui se liraient comme un seul bloc.
 - **Note et avis Google repris de Mon entreprise.** Les repères [note] et [nombre] sont remplacés par les vraies valeurs quand elles sont renseignées, jamais inventées.
+- **Ouverture « Bannière » et « Diaporama » alignée sur l’en-tête.** Le titre, le texte et les boutons suivent la même colonne que le logo et le menu, au lieu d’être décalés vers le bord de l’écran. Le voile sombre sur la photo est allégé : la pièce se voit davantage. Pour une photo qui reste très sombre à gauche, voir « Photos du hero » dans le README.
+- **Mot surligné.** En « aplat », le mot n’a plus de soulignement en plus de son fond, et ce fond ne déborde plus sur la ligne du dessus.
 - **Corrections de mise en page** vues en composant les sites de test (tailles de titres, mouvement, espacements, détection des têtes de page à titre H1).
 
 ## 1.21.0

@@ -111,7 +111,9 @@
 /* ----- Mot surligné en aplat ----------------------------------------------------------- */
 .br-surlignage--aplat :is(h1, h2, h3, h4, .wp-block-heading, .wp-block-post-title) mark,
 .br-surlignage--aplat :is(h1, h2, h3, h4, .wp-block-heading, .wp-block-post-title) mark.has-inline-color {
-	background: var(--wp--preset--color--deco) !important;
+	/* Le fond couvre la hauteur d'une ligne de lettres (1,02 em), pas toute la hauteur de la police :
+	   sur un titre aux lignes serrées, il ne mord plus sur la ligne du dessus. */
+	background: linear-gradient(var(--wp--preset--color--deco), var(--wp--preset--color--deco)) 0 58% / 100% 1.02em no-repeat !important;
 	color: var(--wp--preset--color--texte) !important;
 	padding: 0 .18em;
 	-webkit-box-decoration-break: clone;

@@ -1034,11 +1034,11 @@
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) > .br-ouv-grille {
 	width: 100%;
 	position: static;
-	/* Sur grand écran, le texte se cale sur la gauche de la photo (là où elle est vide), pas sur la colonne centrale. */
-	max-width: none !important;
-	margin-left: 0 !important;
-	margin-right: 0 !important;
-	padding-left: clamp(0rem, 6vw, 7rem);
+	/* Le texte suit la même colonne que l'en-tête et les autres sections : le logo, le titre et les boutons
+	   tombent sur la même ligne, quelle que soit la largeur de l'écran. */
+	max-width: var(--wp--style--global--content-size, 1200px) !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
 }
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media {
 	position: absolute !important;
@@ -1050,7 +1050,7 @@
 	position: absolute;
 	inset: 0;
 	z-index: 1;
-	background: linear-gradient(90deg, rgba(15, 16, 18, .78) 0%, rgba(15, 16, 18, .55) 45%, rgba(15, 16, 18, .18) 100%);
+	background: linear-gradient(90deg, rgba(15, 16, 18, .62) 0%, rgba(15, 16, 18, .34) 38%, rgba(15, 16, 18, 0) 68%);
 }
 :is(.br-ouverture--banniere, .br-ouverture--diaporama) :is(h1, .br-lead, .br-coches, .br-coches li) {
 	color: #fff;
@@ -1067,9 +1067,12 @@
 	border-color: currentColor;
 	color: inherit;
 }
-/* Sur photo ou fond foncé, le mot surligné reste lisible : blanc, souligné de la couleur d'accent. */
+/* Sur photo ou fond foncé, le mot surligné reste lisible : blanc, souligné de la couleur d'accent.
+   En aplat (br-surlignage--aplat), le mot a déjà son fond de couleur : pas de soulignement en plus. */
 :is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) h1 mark {
 	color: inherit !important;
+}
+body:not(.br-surlignage--aplat) :is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) h1 mark {
 	text-decoration: underline;
 	text-decoration-color: var(--wp--preset--color--accent);
 	text-decoration-thickness: .09em;

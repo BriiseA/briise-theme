@@ -76,6 +76,8 @@ Arrondis, ombres, capitales : réglés au cas par cas dans Mon entreprise > Appa
 
 **Sécurité.** Mon entreprise > Fonctions > « Protections de sécurité », activé par défaut : identifiants de connexion cachés, connexion bloquée 15 minutes après 5 échecs depuis la même adresse, XML-RPC fermé, en-têtes de sécurité, éditeur de code désactivé, message d'erreur de connexion neutre. L'onglet Contrôle liste ce qui reste à régler avant la mise en ligne (compte « admin », HTTPS, double authentification, mises à jour, extensions désactivées). Cookies : un site Briise n'en dépose aucun ; dès qu'un client ajoute Analytics, Ads, une carte ou une vidéo, installer Complianz (mode d'emploi, étape 10).
 
+**Photos du hero (Bannière, Diaporama).** Le texte est à gauche, sur la photo : choisir une photo dont la partie gauche est calme et pas trop sombre (mur clair, flou, ciel), avec le sujet au centre ou à droite, 2 400 px de large au moins. Sur un grand écran, une photo dont la gauche est noire laisse une bande vide à côté du texte ; un recadrage ou une autre photo règle le problème mieux qu’un réglage du thème.
+
 **Photos.** Chaque photo JPEG ou PNG envoyée est enregistrée en WebP (Fonctions > Photos en WebP) ; WordPress réduit celles de plus de 2 560 px.
 
 **Banc d'essai.** `.github/outils/banc/lancer.sh` installe un WordPress neuf, importe le site d'exemple Lison Vautrin (photographe fictive à Olivet, `exemples/build_lison.js`) et vérifie tout (blocs, pages, Contrôle, couleurs, sécurité, accessibilité). GitHub le lance à chaque envoi ; une version n'est publiée que s'il est au vert.
