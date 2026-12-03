@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: Confiance : Ce que vous évitez avec nous (2 versions)
+ * Title: Confiance : Ce que vous évitez avec nous (3 versions)
  * Slug: briise/comparaison
  * Categories: briise-confiance
  * Description: Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes ou lignes face à face. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent.
@@ -8,7 +8,7 @@
  */
 $briise = briise_theme_entreprise();
 ?>
-<!-- wp:group {"align":"full","className":"br-section br-comparaison br-comparaison\u002d\u002dcolonnes br-titre\u002d\u002dgeant","layout":{"type":"constrained"}} -->
+<!-- wp:group {"align":"full","className":"br-section br-comparaison br-comparaison\u002d\u002dphoto br-titre\u002d\u002dgeant","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull br-section br-comparaison br-comparaison--photo br-titre--geant"><!-- wp:group {"className":"br-head","layout":{"type":"default"}} -->
 <div class="wp-block-group br-head"><!-- wp:paragraph {"className":"br-label"} -->
 <p class="br-label">Pourquoi nous</p>

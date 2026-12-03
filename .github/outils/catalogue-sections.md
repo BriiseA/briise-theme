@@ -6,7 +6,7 @@ Toutes les sections servent à tous les métiers. Pour composer un site : partir
 
 Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une section sans son contenu réel ne doit pas être publiée.
 
-## Ouverture (haut de l’accueil ou d’une page) (15)
+## Ouverture (haut de l’accueil ou d’une page) (14)
 
 | Section | Titre | À quoi elle sert | Besoins | Dans le navigateur |
 | --- | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une s
 | `bande-preuves` | Bande de preuves qui défile | Juste sous l’ouverture : vos garanties et vos faits courts, sur une bande qui défile doucement. De 5 à 8 faits vrais, de deux à cinq mots chacun. Le défilement s’arrête au survol, au clavier ou avec le bouton pause. | — | défile (pause, immobile si moins d’animations) ; sans script : bande fixe |
 | `chiffres` | Chiffres (5 versions) | Trois ou quatre preuves chiffrées et une photo. Choisissez la forme dans le panneau « Version » : en ligne, en cartes, en tuiles avec la photo, sur une bande foncée, ou posés sur la photo. Les chiffres comptent jusqu’à leur valeur quand la section apparaît (une valeur purement numérique, avec au plus une unité courte). Uniquement des chiffres vrais et vérifiables. | 1 photo, chiffres vérifiables | — |
 | `clients-noms` | Ils nous font confiance (noms) | Les noms de vos clients ou partenaires, en texte, quand vous ne pouvez pas afficher leurs logos. Seulement avec leur accord. | — | — |
-| `comparaison` | Ce que vous évitez avec nous (3 versions) | Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes, lignes face à face ou sur la photo. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent. | 1 photo | — |
+| `comparaison` | Ce que vous évitez avec nous (3 versions) | Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes ou lignes face à face. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent. | 1 photo | — |
 | `documents-garanties` | Garanties et documents à télécharger | Vos attestations en PDF : assurance décennale, qualification, Kbis. Remplacez chaque fichier (bouton « Remplacer » du bloc) et mettez la date à jour chaque année. Une attestation périmée fait plus de tort que pas d’attestation. | documents PDF à jour | — |
 | `galerie` | Galerie (5 versions) | Six photos de votre travail, de votre lieu ou de votre équipe ; chacune s’agrandit en plein écran au clic ou au clavier. Choisissez la forme dans le panneau « Version » : mosaïque, grille régulière, bande qui défile, photos posées en vrac ou une en grand. Le texte alternatif de chaque photo décrit vraiment ce qu’elle montre. | 6 photos | agrandissement au clic (WordPress) ; sans script : photos simples |
 | `journee-racontee` | Une journée racontée en photos | Mariage, événement, chantier d’une journée : six moments dans l’ordre, chacun avec son heure et une phrase. Montre tout ce que le client reçoit, pas seulement les plus belles photos. | 6 photos | — |
@@ -187,7 +187,7 @@ Options, combinables avec toutes les versions :
 | Bande foncée | `br-chiffres--bande` | Les chiffres en clair sur une bande de couleur foncée. |
 | Sur la photo | `br-chiffres--photo` | La photo en fond de la section sous un voile sombre, les chiffres posés dessus. |
 
-### Comparaison (section `comparaison`, par défaut : `colonnes`)
+### Comparaison (section `comparaison`, par défaut : `photo`)
 
 | Version | Classe | Forme |
 | --- | --- | --- |
@@ -367,7 +367,7 @@ Clés du fichier de site (`"entete": "capsule"`…) ou Mon entreprise > Apparenc
 | Pièce | Valeurs |
 | --- | --- |
 | `entete` | `classique`, `capsule`, `ilots`, `logo-centre`, `medaillon`, `encadre`, `bandeau`, `barre-infos`, `menu-plein`, `deux-etages` |
-| `ouverture` | `cote`, `banniere`, `biais`, `moitie`, `arche`, `geant`, `diaporama`, `tuiles`, `mots`, `agrandi`, `choix-prestation`, `eventail`, `deux-portes`, `mosaique`, `carte`, `avant-apres`, `demande` |
+| `ouverture` | `cote`, `banniere`, `biais`, `moitie`, `arche`, `geant`, `diaporama`, `mots`, `agrandi`, `choix-prestation`, `eventail`, `deux-portes`, `carte`, `avant-apres`, `demande` |
 | `cartes` | `photo-fond`, `photo-haut`, `liste-filet` |
 | `titres` | `tete-lien`, `tete-deux-colonnes`, `grand-numero`, `marge` |
 | `pied` | `colonnes`, `grand-titre`, `logo-geant`, `grand-appel`, `carte`, `compact`, `centre`, `clair` |
