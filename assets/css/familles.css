@@ -2353,7 +2353,10 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	padding: 0 1.75rem;
 	box-sizing: content-box;
 }
-.br-partenaires--defile:is(:hover, :focus-within, .br-logos--pause) .br-logos.br-logos--actif {
+/* Pause automatique au survol et au clavier, sauf si le visiteur a appuyé sur « Reprendre » : le bouton
+   est dans la section, donc la souris ou le focus y restent et la bande ne repartirait jamais. */
+.br-partenaires--defile:is(:hover, :has(:focus-visible)):not(.br-logos--lecture) .br-logos.br-logos--actif,
+.br-partenaires--defile.br-logos--pause .br-logos.br-logos--actif {
 	animation-play-state: paused;
 }
 @keyframes br-logos-defile {

@@ -266,10 +266,21 @@
 		}
 		rangee.classList.add( 'br-logos--actif' );
 		boutonPause( section, function () {
+			section.classList.remove( 'br-logos--lecture' );
 			section.classList.add( 'br-logos--pause' );
 		}, function () {
 			section.classList.remove( 'br-logos--pause' );
+			section.classList.add( 'br-logos--lecture' );
 		}, false );
+		// La lecture voulue par le visiteur ne dure que tant qu'il est sur la bande : ensuite, la pause au survol revient.
+		section.addEventListener( 'mouseleave', function () {
+			section.classList.remove( 'br-logos--lecture' );
+		} );
+		section.addEventListener( 'focusout', function ( e ) {
+			if ( ! section.contains( e.relatedTarget ) ) {
+				section.classList.remove( 'br-logos--lecture' );
+			}
+		} );
 	}
 
 
