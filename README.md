@@ -149,6 +149,8 @@ Fichier JSON importé dans Démarrage. Seule la liste `pages` est obligatoire. D
 }
 ```
 
+`menu_description` est facultatif, à décider page par page : une ligne courte qui dit ce qu'est la page. Jamais de prix dans le menu : il peut faire fuir le visiteur avant qu'il ait vu ce que le prix comprend, et il se périme en double. Les prix vont sur la page du service.
+
 `entete`, `pied` et `mobile` (facultatifs) règlent la forme de l'en-tête, du pied de page et du bas d'écran sur téléphone, comme Mon entreprise > Apparence (voir ci-dessous).
 
 Dans `markup`, les repères `{{CTA}}`, `{{CTA_LABEL}}`, `{{URL:slug}}`, `{{IMG:nom}}` et `{{TITRE}}` sont remplacés à l'import, ainsi que `{{SERVICE:n}}` (nom du n-ième service) et `{{URL:service-n}}` (sa page). Les services sont les sous-pages de la page des services, dans l'ordre du fichier. `"legales": false` évite la création des pages légales. `reservation_lieux` (facultatif) : les lieux proposés dans le formulaire de réservation. Photos : déposer les photos du client dans Médias avant l'import, nommées comme les repères (`naissance-lange.jpg` pour `{{IMG:naissance-lange}}`) ; chaque repère prend la photo du même nom, reliée à la Médiathèque. Déposées après l'import : Mon entreprise > Démarrage > « Placer les photos de la Médiathèque ». Dans `realisations` comme dans `pages`, la clé `image` donne la photo principale (image mise en avant) : celle de l'en-tête avec photo d'une page de service, ou de la vignette d'une fiche. `images` (facultatif) : des adresses de photos hors Médiathèque, `{ "naissance-lange": "https://…/naissance.jpg" }` (une adresse qui commence par `/` est complétée avec celle du site).

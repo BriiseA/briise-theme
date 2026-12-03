@@ -194,7 +194,7 @@ const seance = (c) => page(c.slug, c.titre, c.seo[0], c.seo[1], [
 ], { parent: 'seances', menu: true, menu_description: c.menu });
 
 seance({
-  slug: S.naissance, titre: 'Naissance', histoire: ['Lire l’histoire d’une naissance au studio', 'une-naissance-au-studio-avec-la-grande-soeur'], menu: 'Bébé de 5 à 15 jours, dès 290 €',
+  slug: S.naissance, titre: 'Naissance', histoire: ['Lire l’histoire d’une naissance au studio', 'une-naissance-au-studio-avec-la-grande-soeur'], menu: 'Bébé de 5 à 15 jours',
   seo: ['Photographe naissance à Orléans, au studio ou chez vous', 'Séance photo naissance près d’Orléans, bébé de 5 à 15 jours : 290 €, 25 photos retouchées, au studio chauffé à Olivet ou chez vous. Aucune pose à risque.'],
   tete: { h1: 'Photographe naissance à Orléans, au studio ou chez vous', lead: 'Une séance de 2 h à 2 h 30 quand bébé a entre 5 et 15 jours. 290 €, 25 photos retouchées et une galerie en ligne sous trois semaines (fictif).',
     btns: [Btn('Réserver ma séance naissance', CTA), Btn('Voir les prix', URL('tarifs'), 'is-style-outline')],
@@ -236,7 +236,7 @@ seance({
 });
 
 seance({
-  slug: S.grossesse, titre: 'Grossesse', histoire: ['Lire l’histoire d’une séance au coucher du soleil', 'une-seance-grossesse-au-coucher-du-soleil'], menu: 'Entre 7 et 8 mois, 190 €',
+  slug: S.grossesse, titre: 'Grossesse', histoire: ['Lire l’histoire d’une séance au coucher du soleil', 'une-seance-grossesse-au-coucher-du-soleil'], menu: 'Entre 7 et 8 mois',
   seo: ['Photographe grossesse à Orléans, studio ou bord de Loire', 'Séance photo grossesse près d’Orléans à 7 ou 8 mois : une heure, 190 €, 15 photos retouchées, au studio à Olivet ou en bord de Loire au coucher du soleil.'],
   tete: { h1: 'Photographe grossesse à Orléans, au studio ou en bord de Loire', lead: 'Une heure de séance entre 7 et 8 mois de grossesse, sans vous fatiguer. 190 €, 15 photos retouchées et une galerie en ligne sous deux semaines (fictif).',
     btns: [Btn('Réserver ma séance grossesse', CTA), Btn('Grossesse et naissance : 440 €', URL('tarifs'), 'is-style-outline')],
@@ -272,7 +272,7 @@ seance({
 });
 
 seance({
-  slug: S.famille, titre: 'Famille', histoire: ['Lire l’histoire d’une famille en bord de Loire', 'une-famille-de-cinq-en-bord-de-loire'], menu: 'Jusqu’à 8 personnes, 220 €',
+  slug: S.famille, titre: 'Famille', histoire: ['Lire l’histoire d’une famille en bord de Loire', 'une-famille-de-cinq-en-bord-de-loire'], menu: 'Jusqu’à 8 personnes',
   seo: ['Photographe famille à Orléans : dehors, chez vous ou studio', 'Séance photo famille près d’Orléans : 1 h 30 de jeux sans poses figées, jusqu’à 8 personnes, 220 € et 20 photos retouchées. Dehors, chez vous ou au studio.'],
   tete: { h1: 'Photographe famille à Orléans, dehors, chez vous ou au studio', lead: 'Une heure et demie à jouer, à courir et à se câliner, sans poses figées. 220 €, 20 photos retouchées et une galerie en ligne (fictif).',
     btns: [Btn('Réserver ma séance famille', CTA), Btn('Voir les prix', URL('tarifs'), 'is-style-outline')],
@@ -308,7 +308,7 @@ seance({
 });
 
 seance({
-  slug: S.couple, titre: 'Couple', histoire: ['Lire l’histoire de Manon et Alex', 'manon-et-alex-une-heure-a-deux-en-bord-de-loire'], menu: 'Une heure à deux, 180 €',
+  slug: S.couple, titre: 'Couple', histoire: ['Lire l’histoire de Manon et Alex', 'manon-et-alex-une-heure-a-deux-en-bord-de-loire'], menu: 'Une heure à deux',
   seo: ['Séance photo couple à Orléans, au coucher du soleil', 'Séance photo couple près d’Orléans : une heure en bord de Loire ou au studio, 180 €, 15 photos retouchées. Fiançailles à 150 € avec votre mariage.'],
   tete: { h1: 'Séance photo couple à Orléans, au coucher du soleil', lead: 'Une heure à deux, pour des fiançailles, un anniversaire ou juste l’envie. 180 €, 15 photos retouchées (fictif).',
     btns: [Btn('Réserver notre séance', CTA), Btn('Offrir une séance', URL('tarifs'), 'is-style-outline')],
@@ -392,7 +392,7 @@ page(S.mariage, 'Mariage', 'Photographe mariage Orléans et Loiret | Lison Vautr
     ['Faut-il prévoir un repas pour vous ?', 'Oui, un repas simple à la même heure que vos invités, pour ne rien manquer de la soirée.'],
   ], 'surface'),
   fin('Votre date est peut-être encore libre', 'Mariages 2027 : quatre samedis de juin et de septembre encore libres. Envoyez votre date, je vous réponds sous 24 h (fictif).', 'mariage-champ'),
-], { parent: 'seances', menu: true, menu_description: 'Loiret et Loir-et-Cher, dès 1 690 €' });
+], { parent: 'seances', menu: true, menu_description: 'Loiret et Loir-et-Cher' });
 
 /* ================= Le studio ================= */
 page(S.studio, 'Le studio', 'Studio photo à Olivet, près d’Orléans | Lison Vautrin',
