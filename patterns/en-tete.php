@@ -16,8 +16,24 @@ if ( 0 === strpos( $tel_url, '0' ) ) {
 }
 $centre  = in_array( $v, array( 'logo-centre', 'medaillon' ), true );
 // Sur un fond sombre (capsule, médaillon, bandeau), le logo pour fond foncé de Mon entreprise, sinon le nom en texte.
-$sombre  = in_array( $v, array( 'capsule', 'medaillon', 'bandeau' ), true );
+$sombre  = in_array( $v, array( 'capsule', 'medaillon', 'bandeau' ), true ) || ( in_array( $v, array( 'transparent', 'verre' ), true ) && function_exists( 'briise_page_sur_photo' ) && briise_page_sur_photo() );
 $logo    = $sombre ? '<!-- wp:site-title {"level":0,"className":"br-logo br-logo--pied"} /-->' : '<!-- wp:site-logo {"width":220,"shouldSyncIcon":false,"className":"br-logo-img"} /-->' . "\n\n" . '<!-- wp:site-title {"level":0,"className":"br-logo"} /-->';
+// Pictogramme (Mon entreprise) : la partie dessinée du logo, seule. Il remplace le logo complet dans la barre
+// (le logo complet reste en grand dans l'ouverture et dans le pied de page). Deux versions : pour fond clair et
+// pour fond foncé ; le CSS choisit selon la barre. Une seule version donnée : elle sert partout.
+$ent     = function_exists( 'briise_reglage' ) ? (array) briise_reglage( 'briise_entreprise' ) : array();
+$p_imgs  = '';
+$p_n     = 0;
+foreach ( array( 'br-picto--std' => (int) ( $ent['pictogramme'] ?? 0 ), 'br-picto--clair' => (int) ( $ent['pictogramme_clair'] ?? 0 ) ) as $p_classe => $p_id ) {
+	$p_img = $p_id ? wp_get_attachment_image_src( $p_id, 'medium' ) : false;
+	if ( $p_img ) {
+		++$p_n;
+		$p_imgs .= '<img class="' . $p_classe . '" src="' . esc_url( $p_img[0] ) . '" alt="" width="' . (int) $p_img[1] . '" height="' . (int) $p_img[2] . '">';
+	}
+}
+if ( $p_imgs ) {
+	$logo .= "\n\n" . '<!-- wp:html -->' . "\n" . '<a class="br-logo-picto' . ( 1 === $p_n ? ' br-picto--seul' : '' ) . '" href="' . esc_url( home_url( '/' ) ) . '" aria-label="' . esc_attr( ( $e['name'] ?? get_bloginfo( 'name' ) ) . ' : accueil' ) . '">' . $p_imgs . '</a>' . "\n" . '<!-- /wp:html -->';
+}
 // « Menu plein écran » : le menu reste derrière le bouton « Menu », même sur ordinateur.
 $nav     = '<!-- wp:navigation {"overlayMenu":"' . ( 'menu-plein' === $v ? 'always' : 'mobile' ) . '",' . ( 'menu-plein' === $v ? '"hasIcon":false,' : '' ) . '"className":"br-nav","layout":{"type":"flex","justifyContent":"' . ( $centre ? 'left' : 'right' ) . '"}} /-->';
 $tel_html = '';

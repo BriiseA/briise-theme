@@ -12,6 +12,7 @@ const fr = (s) => s
   .replace(/'/g, '’');
 
 const IMG = (n) => `{{IMG:${n}}}`;
+const VID = (n) => `{{VIDEO:${n}}}`;
 const CTA = '{{CTA}}';
 const CTA_LABEL = '{{CTA_LABEL}}';
 const URL = (s) => `{{URL:${s}}}`;
@@ -170,7 +171,7 @@ add('services', 'offre', 'Services (9 versions)', 'Vos services, chacun avec sa 
 // Une vidéo (bloc Vidéo) peut remplacer la photo dans n'importe quelle version.
 const PHOTOS_OUVERTURE = ['banniere', 'paysage', 'paysage-2', 'carre'];
 const PhotoOuverture = (name, alt) => cb('core/image', { url: IMG(name), alt: fr(alt || 'Photo à remplacer : votre meilleure réalisation, ou vous au travail'), sizeSlug: 'full', linkDestination: 'none', className: 'br-ouv-photo' });
-const VERSIONS_OUVERTURE = ['cote', 'banniere', 'biais', 'moitie', 'arche', 'geant', 'diaporama', 'mots', 'agrandi'];
+const VERSIONS_OUVERTURE = ['cote', 'banniere', 'biais', 'moitie', 'arche', 'geant', 'diaporama', 'mots', 'agrandi', 'video'];
 // Petite photo glissée dans le titre (version « mots ») ; décorative, masquée dans les autres versions.
 const PhotoMot = (name) => `<img class="br-mot-photo" src="${IMG(name)}" alt=""/>`;
 const titreOuverture = (titre, motsPhotos) => {
@@ -182,20 +183,26 @@ const titreOuverture = (titre, motsPhotos) => {
 // Options : infos = la carte d'infos réelles posée sur la photo (horaires du jour, prochaine date libre,
 // ville : rien ne s'affiche sans données) ; bande = les services en grand, sur une bande qui défile
 // (true : les quatre premiers services du client ; ou une liste de noms).
-const ouverture = ({ version = 'cote', pastille = 'Votre métier · Votre ville', titre = 'Le titre qui dit ce que vous faites,', accent = 'et où', chapo = 'Une ou deux phrases : pour qui, ce qui vous distingue, et ce que le visiteur gagne à vous appeler.', second = ['Voir nos réalisations', URL('realisations')], atouts = ['Votre premier atout', 'Votre délai de réponse', 'Votre engagement'], photos = PHOTOS_OUVERTURE, motsPhotos = ['paysage', 'paysage-2'], infos = true, bande = false, raccourcis = false } = {}) => {
+const ouverture = ({ version = 'cote', pastille = 'Votre métier · Votre ville', titre = 'Le titre qui dit ce que vous faites,', accent = 'et où', chapo = 'Une ou deux phrases : pour qui, ce qui vous distingue, et ce que le visiteur gagne à vous appeler.', second = ['Voir nos réalisations', URL('realisations')], atouts = ['Votre premier atout', 'Votre délai de réponse', 'Votre engagement'], photos = PHOTOS_OUVERTURE, motsPhotos = ['paysage', 'paysage-2'], infos = true, bande = false, raccourcis = false, classe = '', video = 'ambiance', logo = false } = {}) => {
   const noms = bande === true ? [1, 2, 3, 4].map((n) => `{{SERVICE:${n}}}`) : (bande || []);
-  return Section(`br-hero br-ouverture br-ouverture--${version}`, [
-    Box('br-ouv-grille', [
-      Box('br-ouv-texte', [
+  // Option « logo » : le logo en grand tient lieu de titre ; ni pastille, ni phrase, ni atouts. Les deux boutons et l'état du jour restent.
+  const texte = logo
+    ? [Short('[briise_logo_ouverture]'), MainBtns(second)]
+    : [
         P(pastille, 'br-pastille'),
         H(titreOuverture(titre, motsPhotos) + (accent ? ' ' + Mark(accent) : ''), 1, null, { fontSize: 'huge' }),
         Lead(chapo),
         MainBtns(second),
         ...(atouts.length ? [List(atouts, 'br-coches')] : []),
-      ]),
+      ];
+  return Section(`br-hero br-ouverture br-ouverture--${version}${classe ? ' ' + classe : ''}${logo ? ' br-ouv--logo' : ''}`, [
+    Box('br-ouv-grille', [
+      Box('br-ouv-texte', texte),
       Box('br-ouv-media', [
+        // Version « video » : une boucle muette de quelques secondes ; la première photo sert d'image d'attente et de repli.
+        ...(version === 'video' ? [cb('core/video', { src: VID(video), poster: IMG(photos[0] && !Array.isArray(photos[0]) ? photos[0] : (photos[0] || [PHOTOS_OUVERTURE[0]])[0]), autoplay: true, loop: true, muted: true, playsInline: true, controls: false, preload: 'metadata' })] : []),
         ...photos.map((p) => (Array.isArray(p) ? PhotoOuverture(p[0], p[1]) : PhotoOuverture(p))),
-        ...(infos ? [Short('[briise_infos_ouverture]')] : []),
+        ...(infos ? [Short(logo ? '[briise_infos_ouverture ville="non"]' : '[briise_infos_ouverture]')] : []),
         ...(raccourcis ? [Short('[briise_raccourcis]')] : []),
       ]),
     ]),
@@ -205,7 +212,7 @@ const ouverture = ({ version = 'cote', pastille = 'Votre métier · Votre ville'
   ]);
 };
 
-add('ouverture', 'ouverture', 'Ouverture (9 versions)', 'Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause.',
+add('ouverture', 'ouverture', 'Ouverture (10 versions)', 'Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause.',
   ouverture());
 add('ouverture-bande', 'ouverture', 'Ouverture avec bande de services', 'La même ouverture, avec en bas vos services en grand sur une bande qui défile doucement (pause au survol, au clavier ou avec le bouton). Les noms viennent de vos pages de service : vérifiez qu’il y en a au moins quatre, ou retirez les noms en trop.',
   ouverture({ version: 'banniere', bande: true }));
@@ -1036,10 +1043,77 @@ const galerieSection = ({ version = 'mosaique', label = 'En images', titre = 'Un
   Section(`br-galeries br-galeries--${version}${position ? ' br-titre--' + position : ''}`, [
     Head([Label(label), H(titre, 2)]),
     cb('core/gallery', { linkTo: 'none', sizeSlug: 'large', className: 'br-mosaique br-galeries-photos', columns: 3, imageCrop: true },
-      photos.map((n, i) => cb('core/image', { url: IMG(n), alt: fr('Photo ' + (i + 1) + ' à remplacer : décrivez ce qu’elle montre'), sizeSlug: 'large', linkDestination: 'none', lightbox: { enabled: true } }))),
+      photos.map((n, i) => cb('core/image', { url: IMG(Array.isArray(n) ? n[0] : n), alt: fr(Array.isArray(n) ? n[1] : 'Photo ' + (i + 1) + ' à remplacer : décrivez ce qu’elle montre'), sizeSlug: 'large', linkDestination: 'none', lightbox: { enabled: true } }))),
   ]);
 add('galerie', 'confiance', 'Galerie (5 versions)', 'Six photos de votre travail, de votre lieu ou de votre équipe ; chacune s’agrandit en plein écran au clic ou au clavier. Choisissez la forme dans le panneau « Version » : mosaïque, grille régulière, bande qui défile, photos posées en vrac ou une en grand. Le texte alternatif de chaque photo décrit vraiment ce qu’elle montre.',
   galerieSection());
+
+// Galerie de clips : trois ou quatre courtes vidéos, chacune avec son image d'attente. Rien ne se charge
+// avant le clic ; une seule joue à la fois (le script fait taire les autres). Vidéos hébergées sur le site.
+const clipsSection = ({ label = 'L’ambiance en images', titre = 'Un instant chez nous', clips = [['clip-1', 'paysage', 'Premier clip : ce qu’il montre'], ['clip-2', 'portrait', 'Deuxième clip : ce qu’il montre'], ['clip-3', 'carre', 'Troisième clip : ce qu’il montre']], position = 'centre', bg = '' } = {}) =>
+  Section(`br-clips${position ? ' br-titre--' + position : ''}`, [
+    Head([Label(label), H(titre, 2)]),
+    Box('br-clips-liste', clips.map(([v, poster, legende]) => Box('br-clip', [
+      cb('core/video', { src: VID(v), poster: IMG(poster), controls: true, preload: 'none', playsInline: true, muted: false, caption: fr(legende) }),
+    ]))),
+  ], bg ? { backgroundColor: bg } : {});
+add('galerie-clips', 'confiance', 'Galerie de clips', 'Trois courtes vidéos de votre lieu, de votre travail ou de votre équipe, chacune avec son image d’attente. Rien ne se charge avant le clic, une seule joue à la fois. Vidéos de 10 à 20 secondes, 720 p, 3 à 5 Mo chacune au plus, déposées dans la Médiathèque (mp4). Sans vidéo, seule l’image d’attente s’affiche.',
+  clipsSection());
+
+
+// Menus avec une grande photo : la photo d'un plat à gauche, la liste des formules à droite (nom, détail, prix),
+// et deux boutons. Fond uni, texte foncé : les prix se lisent d'un coup d'œil.
+const menuPhotoSection = ({ label = 'Nos formules', titre = 'Un choix pour chaque envie', chapo = 'Une phrase sur ce qui est compris dans les prix.', items = [['Première formule', 'Ce qui est compris, en quelques mots', '00 €', ''], ['Deuxième formule', 'Ce qui est compris, en quelques mots', '00 €', 'Précision'], ['Troisième formule', 'Ce qui est compris, en quelques mots', '00 €', '']], img = 'plat-midi', alt = 'Photo du plat du moment : décrivez-le', legende = 'Plat du moment', plat = '', bouton = ['Voir la carte complète', CTA], second = null, bg = 'fond', cote = 'gauche' } = {}) => {
+  const photo = Col([Box('br-menu-photo', [Img(img, '4/5', 'is-style-br-arrondi', alt), ...(plat ? [Box('br-menu-plat', [P(legende, 'br-menu-plat-label'), P(plat, 'br-menu-plat-nom')])] : [])])], { width: '42%', verticalAlignment: 'center' });
+  const texte = Col([Label(label), H(titre, 2), Lead(chapo),
+    Box('br-menu-liste', items.map(([n, d, p, tag]) => Box('br-menu-ligne', [Box('br-menu-tete', [P(n, 'br-menu-nom'), P(p, 'br-menu-prix')]), Box('br-menu-bas', [P(d, 'br-menu-detail'), ...(tag ? [P(tag, 'br-chip')] : [])])]))),
+    Btns(Btn(bouton[0], bouton[1]), ...(second ? [Btn(second[0], second[1], 'is-style-outline')] : []))], { width: '58%', verticalAlignment: 'center' });
+  return Section(`br-menu-photo-section${cote === 'droite' ? ' br-menu-photo-section--droite' : ''}`, [Cols(cote === 'droite' ? [texte, photo] : [photo, texte], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: bg });
+};
+add('menu-photo', 'offre', 'Formules avec grande photo', 'Une grande photo d’un plat ou d’un produit, et à côté la liste de vos formules : nom, ce qui est compris, prix, une précision facultative. Fond uni, texte foncé, deux boutons. Pour un restaurant, un salon, un traiteur, tout métier qui vend des formules.',
+  menuPhotoSection());
+
+// Montants à choisir : trois pastilles (30, 50, 100 €), la carte à côté montre le montant choisi, et le bouton le reprend.
+// Sans script, chaque pastille est un lien vers la page d'action avec le montant dans l'adresse.
+const montantsCadeauSection = ({ label = 'Carte cadeau', titre = 'Choisissez le montant', chapo = 'Une phrase sur la validité et ce que la carte permet.', montants = [['30 €', 'Ce que ce montant permet d’offrir.'], ['50 €', 'Ce que ce montant permet d’offrir.'], ['100 €', 'Ce que ce montant permet d’offrir.']], carte = 'Carte cadeau, valable un an', img = 'carte-cadeau', alt = 'La carte cadeau', bouton = 'Offrir cette carte', bg = 'surface' } = {}) =>
+  Section('br-cadeau-choix', [Cols([
+    Col([cb('core/cover', { url: IMG(img), alt: fr(alt), dimRatio: 45, overlayColor: 'sombre', isUserOverlayColor: true, className: 'br-cadeau-carte', contentPosition: 'bottom left', layout: { type: 'constrained' } }, [
+      P(carte, 'br-cadeau-texte'), P(montants[0][0].replace(/\s?€/, '&nbsp;€'), 'br-cadeau-montant'),
+    ])], { width: '45%', verticalAlignment: 'center' }),
+    Col([Label(label), H(titre, 2), Lead(chapo),
+      cb('core/buttons', { className: 'br-montants' }, montants.map(([m], i) => Btn(m, `${CTA}?montant=${encodeURIComponent(m.replace(/\s/g, ''))}`, 'is-style-outline' + (i === 0 ? ' is-selected' : '')))),
+      Box('br-montants-descs', montants.map(([m, d]) => P(d, 'br-montant-desc'))),
+      Btns(Btn(`${bouton} de ${montants[0][0]}`, `${CTA}?montant=${encodeURIComponent(montants[0][0].replace(/\s/g, ''))}`, 'br-montant-bouton'))], { width: '55%', verticalAlignment: 'center' }),
+  ], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: bg });
+add('cadeau-montants', 'offre', 'Carte cadeau : montants à choisir', 'Trois montants en pastilles (30, 50, 100 €…) : la carte montre le montant choisi, une phrase dit ce qu’il permet d’offrir, et le bouton le reprend. Sans script, chaque pastille mène à la page d’action avec le montant dans l’adresse. Seulement des montants réels.',
+  montantsCadeauSection());
+
+// Formules en cartes avec photo : une photo, le nom, le prix et ce qui est compris, pour chaque formule.
+const formulesPhotoSection = ({ label = 'Nos formules', titre = 'Trois formules, un prix connu à l’avance', chapo = 'Une phrase sur ce qui est compris dans toutes les formules.', items = [['formule-1', 'Photo de la première formule', 'Première formule', 'Dès 00 €', 'Pour qui, en une phrase.', ['Ce qui est compris', 'Un deuxième élément']], ['formule-2', 'Photo de la deuxième formule', 'Deuxième formule', 'Dès 00 €', 'Pour qui, en une phrase.', ['Ce qui est compris', 'Un deuxième élément']], ['formule-3', 'Photo de la troisième formule', 'Troisième formule', 'Dès 00 €', 'Pour qui, en une phrase.', ['Ce qui est compris', 'Un deuxième élément']]], bouton, bg = 'surface' } = {}) =>
+  Section('br-formules-photo br-titre--centre', [
+    Head([Label(label), H(titre, 2), ...(chapo ? [Lead(chapo)] : [])]),
+    Cols(items.map(([img, alt, nom, prix, pour, points]) => Col([Box('br-formule-carte', [
+      Img(img, '4/3', 'is-style-br-arrondi', alt),
+      Box('br-formule-corps', [Box('br-formule-tete', [H(nom, 3), P(prix, 'br-formule-prix')]), P(pour, 'br-muted'), List(points, 'br-liste-oui')]),
+    ])])), 'br-formules-photo-liste'),
+    ...(bouton ? [Btns(Btn(bouton[0], bouton[1]))] : []),
+  ], { backgroundColor: bg });
+add('formules-photo', 'offre', 'Formules en cartes avec photo', 'Trois formules (ou deux, ou quatre) en cartes : une photo, le nom, le prix et ce qui est compris. Pour un menu de groupe, un forfait, une prestation à plusieurs niveaux. Seulement des prix réels.',
+  formulesPhotoSection());
+
+// Fournisseurs sur une carte : une carte dessinée de la région (pas de service tiers, pas de cookies), un repère numéroté par
+// fournisseur, et à côté la liste : nom, ce qu'il fournit, distance. Les repères se placent en pourcentage (x, y) sur la carte.
+const carteDessin = (items, centre, rayon, riviere) =>
+  `[briise_carte_dessin centre="${fr(centre)}" rayon="${fr(rayon)}"${riviere ? ` riviere="${fr(riviere)}"` : ''} reperes="${items.map(([, , , x, y]) => x + ',' + y).join(';')}"]`;
+const producteursCarteSection = ({ label = 'Nos fournisseurs', titre = 'Ici, tout vient d’à côté', chapo = 'Une phrase sur la distance, la saison ou la façon de choisir vos fournisseurs.', centre = 'Votre nom', rayon = 'À moins de 40 km', riviere = '', items = [['Premier fournisseur', 'Ce qu’il fournit', '10', 35, 22], ['Deuxième fournisseur', 'Ce qu’il fournit', '15', 62, 15], ['Troisième fournisseur', 'Ce qu’il fournit', '20', 22, 55]], bouton = null, bg = 'fond' } = {}) =>
+  Section('br-prod-carte', [Cols([
+    Col([Short(carteDessin(items, centre, rayon, riviere))], { width: '48%', verticalAlignment: 'center' }),
+    Col([Label(label), H(titre, 2), Lead(chapo),
+      cb('core/list', { ordered: true, className: 'br-prod-liste' }, items.map(([n, d, km]) => cb('core/list-item', { content: `<strong>${fr(n)}</strong> <span>${fr(d)}</span> <em>${km} km</em>` }))),
+      ...(bouton ? [Btns(Btn(bouton[0], bouton[1], 'is-style-outline'))] : [])], { width: '52%', verticalAlignment: 'center' }),
+  ], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: bg });
+add('producteurs-carte', 'confiance', 'Fournisseurs sur une carte', 'Une carte dessinée avec un repère numéroté par fournisseur ou partenaire, et à côté la liste : nom, ce qu’il fournit, distance. Rien d’externe : pas de service de cartes, pas de cookies. À remplir avec les vrais noms, jamais inventés.',
+  producteursCarteSection());
 
 // Logos : clients, partenaires, labels. Seulement avec leur accord ; le nom en texte alternatif.
 const VERSIONS_LOGOS = ['ligne', 'grille', 'defile', 'discrets'];
@@ -1161,8 +1235,37 @@ add('abonnements', 'offre', 'Abonnements (mensuel ou annuel)', 'Pour les abonnem
     Cols([abo('Première formule', '[prix] €', '[prix] €'), abo('Formule la plus choisie', '[prix] €', '[prix] €', true), abo('Formule complète', '[prix] €', '[prix] €')], 'br-prices'),
   ], { backgroundColor: 'nuance' }));
 
+
+/* ----- Prix par catégorie (1.22.0) ------------------------------------------------------------
+   Une vraie liste de prix : chaque ligne a son nom, ses pointillés et son prix ; les lignes sont rangées
+   par catégorie (entrées, plats…), les catégories par groupe (le midi, le soir…). Une formule peut coiffer
+   un groupe (« Menu du midi : 19 € »). Versions : onglets (un groupe à la fois), latéral (menu qui suit
+   le visiteur), colonnes (tout visible, l'un sous l'autre). Sans script, les trois restent lisibles. */
+const VERSIONS_PRIXCAT = ['onglets', 'lateral', 'colonnes'];
+const pcLigne = ([nom, prix, desc]) => Box('br-pc-ligne', [P(nom, 'br-pc-nom'), ...(prix ? [P(prix, 'br-pc-prix')] : []), ...(desc ? [P(desc, 'br-muted br-pc-desc')] : [])]);
+const pcCat = ({ nom, lignes }) => Box('br-pc-cat', [H(nom, 4, 'br-pc-cat-nom'), ...lignes.map(pcLigne)]);
+const pcGroupe = ({ id, nom, formule, cats = [], lignes = [], img, alt }) => Box('br-pc-groupe', [
+  H(nom, 3, 'br-pc-groupe-nom'),
+  ...(img ? [Box('br-pc-photo', [Img(img, '21/9', 'is-style-br-arrondi', alt)])] : []),
+  ...(formule ? [Box('br-pc-formule', [Box('br-pc-formule-texte', [P(formule.nom, 'br-pc-formule-nom'), P(formule.texte, 'br-muted')]),
+    Box('br-pc-formule-prix', formule.prix.map(([pr, lab]) => P(`<strong>${fr(pr)}</strong> ${fr(lab)}`, 'br-pc-formule-ligne')))])] : []),
+  Box('br-pc-cats', [...cats.map(pcCat), ...(lignes.length ? [pcCat({ nom: ' ', lignes })] : [])]),
+], id ? { anchor: id } : {});
+const prixCategories = ({ version = 'onglets', label = 'La carte', titre = 'Les prix, par catégorie', chapo = 'Une phrase qui dit ce que le visiteur trouve ici, et ce que les prix comprennent.', groupes, bg = 'fond', note, pdf } = {}) =>
+  Section(`br-prixcat br-prixcat--${version}`, [
+    Head([Label(label), H(titre, 2), ...(chapo ? [Lead(chapo)] : [])]),
+    Box('br-pc-groupes', groupes.map(pcGroupe)),
+    ...(pdf ? [Box('br-pc-pdf', [Btns(Btn(pdf[0], `{{FICHIER:${pdf[1]}}}`, 'is-style-outline'))])] : []),
+    ...(note ? [Muted(note)] : []),
+  ], bg ? { backgroundColor: bg } : {});
+const echantillon = (g) => ({ id: undefined, nom: `Groupe ${g}`, formule: g === 1 ? { nom: 'Nom de la formule', texte: 'Ce que comprend la formule, en une phrase.', prix: [['[prix] €', 'première option'], ['[prix] €', 'seconde option']] } : undefined,
+  cats: [['Première catégorie', 'Premier élément'], ['Deuxième catégorie', 'Deuxième élément'], ['Troisième catégorie', 'Troisième élément']].map(([n, e]) => ({ nom: n, lignes: [[e, '[prix] €', 'Une courte description.'], ['Autre élément', '[prix] €', 'Une courte description.']] })) });
+add('prix-categories', 'offre', 'Prix par catégorie (3 versions)', 'Une vraie liste de prix : chaque ligne a son nom, ses pointillés et son prix, rangée par catégorie (entrées, plats, coupes, couleurs…), avec une formule possible en tête de chaque groupe. Choisissez la forme dans le panneau « Version » : onglets (le visiteur choisit son moment et voit tout sans défiler), menu latéral qui suit le visiteur, ou tout visible en colonnes. Seulement des prix réels ; la liste complète des allergènes se tient à l’accueil du restaurant.',
+  prixCategories({ groupes: [echantillon(1), echantillon(2), echantillon(3)], note: 'Prix nets, TTC. Une précision utile : boissons exclues, allergènes, mise à jour de la carte.' }));
+
 const out = {}; for (const k in S) out[k] = { cat: S[k].cat, title: S[k].title, desc: S[k].desc, markup: S[k].markup };
 require('fs').mkdirSync(require('path').join(__dirname, 'build'), { recursive: true });
 require('fs').writeFileSync(require('path').join(__dirname, 'build', 'br_sections.json'), JSON.stringify(out, null, 1));
-module.exports = { situations, VERSIONS_OUENETES, confiance, VERSIONS_ENGAGEMENTS, galerieSection, VERSIONS_GALERIE, logosSection, VERSIONS_LOGOS, avantApresSection, VERSIONS_AVANT_APRES, avisSection, temoin, VERSIONS_AVIS, chiffresSection, VERSIONS_CHIFFRES, comparaison, VERSIONS_COMPARAISON, services, serviceItem, VERSIONS_SERVICES, ouverture, VERSIONS_OUVERTURE, deuxPortes, situations, choixSeance, eventail, lieux, faitsIcones, etapesImages, ctaPhoto, avisCourt, tarifLigne, ETOILES, Row, ImgFond, Mark, heroPhoto, confiance, tuiles, zoneSchema, S, cb, serialize, P, H, Label, Lead, Muted, Section, Box, Head, Short, MainBtns, List, fr, CTA, CTA_LABEL, URL, Img, Btn, Btns, Cols, Col, Arrow, Table, Num, teteSplit, teteMosaique, benefices, modeles, etapesPhotos, avantApres, etapesFrise, etapesFil, prixCarte, compris, zoneListe, qualifs, ImgFond };
+
+module.exports = { montantsCadeauSection, formulesPhotoSection, menuPhotoSection, producteursCarteSection, prixCategories, VERSIONS_PRIXCAT, situations, VERSIONS_OUENETES, confiance, VERSIONS_ENGAGEMENTS, galerieSection, VERSIONS_GALERIE, clipsSection, logosSection, VERSIONS_LOGOS, avantApresSection, VERSIONS_AVANT_APRES, avisSection, temoin, VERSIONS_AVIS, chiffresSection, VERSIONS_CHIFFRES, comparaison, VERSIONS_COMPARAISON, services, serviceItem, VERSIONS_SERVICES, ouverture, VERSIONS_OUVERTURE, deuxPortes, situations, choixSeance, eventail, lieux, faitsIcones, etapesImages, ctaPhoto, avisCourt, tarifLigne, ETOILES, Row, ImgFond, Mark, heroPhoto, confiance, tuiles, zoneSchema, S, cb, serialize, P, H, Label, Lead, Muted, Section, Box, Head, Short, MainBtns, List, fr, CTA, CTA_LABEL, URL, Img, Btn, Btns, Cols, Col, Arrow, Table, Num, teteSplit, teteMosaique, benefices, modeles, etapesPhotos, avantApres, etapesFrise, etapesFil, prixCarte, compris, zoneListe, qualifs, ImgFond };
 console.log(Object.keys(S).length, 'sections');

@@ -35,6 +35,7 @@ Règles des sections : jamais de texte seul (une image ou un dessin à côté), 
 ## Vérifier
 
 - Blocs : `node validate.js build/banc_sections.json` doit finir par `invalid blocks: 0`.
+- Collisions de classes : `node collisions.js exemples/site-client.json` avant de livrer un site (une classe de section qui reprend le nom d'un composant du thème en hérite les règles ; un nom signalé se relit, il n'est pas forcément faux).
 - Banc complet (Linux ou WSL, avec PHP 8, unzip, Chrome) : `bash .github/outils/banc/lancer.sh`. `BANC_SANS_LIGHTHOUSE=1` saute la mesure d'accessibilité.
 - GitHub lance le banc et les vérifications à chaque envoi (`.github/workflows/`). Sous Windows sans WSL, c'est la façon simple de tout vérifier : pousser une branche et lire le résultat des actions.
 

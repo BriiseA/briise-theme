@@ -309,6 +309,8 @@ function briise_onglet_identite( $o, $v ) {
 		briise_texte( $o, array( 'slogan' => get_bloginfo( 'description' ) ), 'slogan', 'Slogan', 'Une phrase courte sous le nom, dans le pied de page.' );
 		briise_media( $o, 'logo', (int) get_theme_mod( 'custom_logo' ), 'Logo', 'Affiché dans l’en-tête à la place du nom (le nom reste lu par Google et les lecteurs d’écran). Format conseillé : PNG transparent ou SVG converti en PNG, au moins 400 px de large. Sans logo, le nom s’affiche en texte.' );
 		briise_media( $o, 'logo_clair', (int) $v['logo_clair'], 'Logo pour fond foncé', 'Facultatif : version claire du logo pour le pied de page, qui est sombre. Sans elle, le pied de page affiche le nom en texte.', true );
+		briise_media( $o, 'pictogramme', (int) ( $v['pictogramme'] ?? 0 ), 'Pictogramme', 'Facultatif : la partie dessinée du logo, seule (sans le nom). Elle remplace le logo dans la barre du haut quand on fait défiler la page.', true );
+		briise_media( $o, 'pictogramme_clair', (int) ( $v['pictogramme_clair'] ?? 0 ), 'Pictogramme pour fond foncé', 'Facultatif : sa version claire, pour les barres sombres.', true );
 		?>
 	</table>
 

@@ -41,6 +41,12 @@ body.br-sur-photo .wp-block-post-content > .br-ouv-plein:first-child { padding-t
 .br-header--capsule .br-logo a { color: inherit; }
 .br-header--capsule .br-header-tel-icone { background: color-mix(in srgb, currentColor 16%, transparent); }
 .br-header--capsule .br-logo a::after { display: none; }
+@media (min-width: 782px) and (max-width: 1180px) {
+	.br-header--capsule .br-header-inner { max-width: 100%; gap: .9rem; padding-left: 1.1rem; }
+	.br-header--capsule .br-header-right { gap: .5rem; }
+	.br-header--capsule .br-nav .wp-block-navigation__container { gap: .15rem; }
+	.br-header--capsule .br-nav .wp-block-navigation-item__content { padding-inline: .55rem; font-size: .92rem; }
+}
 @media (max-width: 781px) {
 	.br-header--capsule .br-header-inner { max-width: none; width: 100% !important; gap: .75rem; padding: .35rem .35rem .35rem 1.2rem; }
 }
@@ -485,7 +491,7 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
 /* ----- En-tête « Deux étages » : logo centré, menu centré dessous entre deux filets. ----- */
 @media (min-width: 782px) {
 	.br-header--deux-etages .br-header-inner { flex-wrap: wrap !important; justify-content: center !important; row-gap: .9rem; }
-	.br-header--deux-etages .br-header-inner > :is(.wp-block-site-logo, .wp-block-site-title) { flex-basis: 100%; text-align: center; display: flex; justify-content: center; }
+	.br-header--deux-etages .br-header-inner > :is(.wp-block-site-logo, .wp-block-site-title, .br-logo-clair) { flex-basis: 100%; text-align: center; display: flex; justify-content: center; }
 	.br-header--deux-etages .br-header-right { flex-basis: 100%; justify-content: center !important; padding: .55rem 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 	.br-header--deux-etages .br-nav .wp-block-navigation-item__content { text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
 }
@@ -523,11 +529,146 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
 	.br-header .br-nav .wp-block-navigation__container { flex-wrap: nowrap !important; }
 	.br-header .br-nav .wp-block-navigation-item__content { white-space: nowrap; }
 	.br-header .br-header-inner:not(.br-header-grille) { gap: 1.5rem; }
-	.br-header .br-header-inner > .wp-block-site-title,
+	.br-header .br-header-inner > .wp-block-site-title { min-width: min-content; flex: 0 1 auto; }
 	.br-header .br-header-inner > .wp-block-site-logo { min-width: 0; flex: 0 1 auto; }
 	.br-header .br-header-right { flex-shrink: 0; }
 }
 /* Entre tablette et petit ordinateur, on garde l'icône du téléphone et on masque le numéro pour laisser la place au menu. */
 @media (min-width: 782px) and (max-width: 1180px) {
 	.br-header-inner:not(.br-header-grille) .br-header-tel-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ----- Barre sur la photo : transparente, ou en verre dépoli --------------------------------
+   Seulement sur ordinateur, sur une page qui s'ouvre sur une grande photo (classe br-sur-photo),
+   tant qu'on n'a pas fait défiler. Ailleurs et sur téléphone : l'en-tête classique, à fond plein. */
+@media (min-width: 782px) {
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header:not(.br-scrolled) .br-header {
+		position: relative;
+		isolation: isolate;
+		color: #fff;
+		background: transparent;
+		box-shadow: none;
+	}
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header:not(.br-scrolled) .br-header :is(.br-nav a, .br-nav .wp-block-navigation-item__content, .br-logo, .br-logo a, .br-header-tel, .br-header-tel-num) {
+		color: #fff;
+	}
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header:not(.br-scrolled) .br-header .br-header-tel-icone {
+		background: rgba(255, 255, 255, .16);
+		color: #fff;
+	}
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header:not(.br-scrolled) .br-header .br-nav a[aria-current="page"] {
+		background: rgba(255, 255, 255, .18);
+		color: #fff;
+	}
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header:not(.br-scrolled) .br-header-cta .wp-block-button__link {
+		background: var(--wp--preset--color--fond);
+		color: var(--wp--preset--color--texte);
+	}
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-header .br-logo a::after {
+		display: none;
+	}
+	/* Transparent : un dégradé sombre derrière le texte, qui s'efface vers le bas. */
+	body.br-entete--transparent.br-sur-photo .br-smart-header:not(.br-scrolled) .br-header::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 12rem;
+		z-index: -1;
+		pointer-events: none;
+		background: linear-gradient(180deg, color-mix(in srgb, var(--wp--preset--color--sombre) 72%, transparent) 0%, transparent 100%);
+	}
+	/* Au défilement : la barre prend le fond de la page, avec un filet. */
+	body.br-entete--transparent.br-sur-photo .br-smart-header.br-scrolled .br-header {
+		background: var(--wp--preset--color--fond);
+		border-bottom: 1px solid var(--wp--preset--color--nuance);
+		box-shadow: none;
+	}
+	/* Verre dépoli : la barre est dans une boîte arrondie qui floute la photo. */
+	body.br-entete--verre.br-sur-photo .br-header {
+		padding: 1.25rem var(--wp--style--root--padding-right, 1.75rem) 0;
+	}
+	body.br-entete--verre.br-sur-photo .br-header .br-header-inner {
+		max-width: calc(var(--wp--style--global--content-size, 1200px) + 3.2rem);
+		padding: .65rem 1.6rem;
+		border-radius: 22px;
+		border: 1px solid transparent;
+	}
+	body.br-entete--verre.br-sur-photo .br-smart-header:not(.br-scrolled) .br-header .br-header-inner {
+		background: color-mix(in srgb, var(--wp--preset--color--sombre) 38%, transparent);
+		border-color: rgba(255, 255, 255, .2);
+		-webkit-backdrop-filter: blur(18px) saturate(1.2);
+		backdrop-filter: blur(18px) saturate(1.2);
+	}
+	/* Au défilement : la même forme, pleine, avec son ombre. */
+	body.br-entete--verre.br-sur-photo .br-smart-header.br-scrolled .br-header {
+		padding-top: .8rem;
+		padding-bottom: 0;
+	}
+	body.br-entete--verre.br-sur-photo .br-smart-header.br-scrolled .br-header .br-header-inner {
+		background: var(--wp--preset--color--sombre);
+		color: var(--wp--preset--color--fond);
+		box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .45);
+	}
+	body.br-entete--verre.br-sur-photo .br-smart-header.br-scrolled .br-header :is(.br-nav a, .br-nav .wp-block-navigation-item__content, .br-logo, .br-logo a, .br-header-tel, .br-header-tel-num) {
+		color: var(--wp--preset--color--fond);
+	}
+	body.br-entete--verre.br-sur-photo .br-smart-header.br-scrolled .br-header .br-header-tel-icone {
+		background: color-mix(in srgb, currentColor 16%, transparent);
+		color: var(--wp--preset--color--fond);
+	}
+	body.br-entete--verre.br-sur-photo .br-smart-header.br-scrolled .br-header-cta .wp-block-button__link {
+		background: var(--wp--preset--color--fond);
+		color: var(--wp--preset--color--texte);
+	}
+}
+@media (max-width: 781px) {
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header .br-header,
+	body:is(.br-entete--transparent, .br-entete--verre).br-sur-photo .br-smart-header.br-scrolled .br-header {
+		background: var(--wp--preset--color--fond);
+	}
+}
+
+/* ----- Pictogramme dans la barre, logo en grand dans l'ouverture ---------------------------------
+   Pictogramme (Mon entreprise) : la partie dessinée du logo remplace le logo complet dans la barre, partout.
+   Le logo complet reste en grand dans l'ouverture et dans le pied de page. Deux versions : fond clair (std) et
+   fond foncé (clair) ; une seule donnée : elle sert partout (br-picto--seul). */
+.br-logo-picto {
+	display: none;
+	align-items: center;
+	line-height: 0;
+}
+.br-logo-picto img {
+	display: block;
+	height: 3.2rem;
+	width: auto;
+}
+.br-logo-picto .br-picto--clair {
+	display: none;
+}
+body.br-a-picto .br-header :is(.wp-block-site-logo, .wp-block-site-title, .br-logo-clair) {
+	display: none;
+}
+body.br-a-picto .br-logo-picto {
+	display: inline-flex;
+}
+/* Barres sombres : la version pour fond foncé. */
+body:is(.br-entete--capsule, .br-entete--medaillon, .br-entete--bandeau, .br-entete--verre) .br-logo-picto:not(.br-picto--seul) .br-picto--std,
+body.br-entete--transparent.br-sur-photo .br-smart-header:not(.br-scrolled) .br-logo-picto:not(.br-picto--seul) .br-picto--std {
+	display: none;
+}
+body:is(.br-entete--capsule, .br-entete--medaillon, .br-entete--bandeau, .br-entete--verre) .br-logo-picto:not(.br-picto--seul) .br-picto--clair,
+body.br-entete--transparent.br-sur-photo .br-smart-header:not(.br-scrolled) .br-logo-picto:not(.br-picto--seul) .br-picto--clair {
+	display: block;
+}
+/* En haut de page, sur la photo : le logo en grand est déjà dans l'ouverture, la barre ne garde que le menu. */
+@media (min-width: 782px) {
+	body.br-sur-photo.br-logo-ouverture .br-smart-header:not(.br-scrolled) .br-header :is(.wp-block-site-logo, .wp-block-site-title, .br-logo-clair, .br-logo-picto) {
+		display: none;
+	}
+	body.br-sur-photo.br-logo-ouverture .br-smart-header:not(.br-scrolled) .br-header-right {
+		width: 100%;
+		justify-content: space-between;
+	}
 }

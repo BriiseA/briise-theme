@@ -17,6 +17,8 @@ function briise_apparence_choix() {
 		'entete' => array(
 			'classique'   => array( 'Classique', 'Logo à gauche, menu, téléphone et bouton à droite.' ),
 			'capsule'     => array( 'Capsule flottante', 'Le menu dans une capsule sombre au centre. Sur une page qui s’ouvre sur une grande photo, il flotte au-dessus.' ),
+			'transparent' => array( 'Transparent sur la photo', 'Aucun fond : logo et liens posés directement sur la photo, avec un léger dégradé sombre pour rester lisibles. Au défilement, la barre prend le fond de la page. Ailleurs, un en-tête classique.' ),
+			'verre'       => array( 'Verre dépoli', 'Une barre arrondie, sombre et translucide, qui floute la photo derrière elle ; pleine au défilement. Ailleurs, un en-tête classique.' ),
 			'ilots'       => array( 'Îlots', 'Logo, menu et actions séparés en îlots semi-transparents. Idéal sur de belles photos.' ),
 			'logo-centre' => array( 'Logo au centre', 'Liens en pastilles à gauche, logo au centre, disponibilité et bouton à droite.' ),
 			'medaillon'   => array( 'Médaillon', 'Barre sombre arrondie et logo rond au centre, qui déborde. Pour un logo rond ou carré.' ),
@@ -72,6 +74,15 @@ function briise_apparence_choix() {
 			'bordure' => array( 'Bordure', 'Ni ombre ni flou : un trait net de la couleur du texte autour des cartes.' ),
 			'plat'    => array( 'À plat', 'Ni ombre ni bordure : les cartes se détachent seulement par leur fond.' ),
 		),
+		'grain'         => array(
+			'non'    => array( 'Non', 'Fonds unis, sans texture (d’origine).' ),
+			'fin'    => array( 'Fin', 'Une texture fine, comme du papier, sur les fonds de page et de section. On la sent sans la voir.' ),
+			'marque' => array( 'Marqué', 'Une texture plus visible, pour un style très papier. À vérifier sur les textes longs.' ),
+		),
+		'fleches'       => array(
+			'oui' => array( 'Oui', 'Les liens « Voir… » sont du texte souligné, suivi d’une flèche (d’origine).' ),
+			'non' => array( 'Non, des boutons', 'Ces liens deviennent de vrais boutons à contour, sans flèche : on voit tout de suite qu’on peut cliquer.' ),
+		),
 		'etiquettes'    => array(
 			'texte'      => array( 'Texte', 'Les petites étiquettes au-dessus des titres, telles quelles (d’origine).' ),
 			'numerotees' => array( 'Numérotées', '« 01 / Interventions », « 02 / Votre appel »… numérotées dans l’ordre de la page, dans la police des chiffres si elle est choisie.' ),
@@ -89,7 +100,7 @@ function briise_apparence_choix() {
 
 function briise_apparence( $cle ) {
 	$choix  = briise_apparence_choix();
-	$defaut = array( 'entete' => 'classique', 'pied' => 'colonnes', 'mobile' => 'bouton', 'cartes' => 'photo-fond', 'titres' => 'tete-lien', 'capitales' => 'non', 'cartes_mobile' => 'empilees', 'angles' => 'standard', 'photos' => 'standard', 'relief' => 'ombre', 'etiquettes' => 'texte', 'surlignage' => 'couleur' );
+	$defaut = array( 'entete' => 'classique', 'pied' => 'colonnes', 'mobile' => 'bouton', 'cartes' => 'photo-fond', 'titres' => 'tete-lien', 'capitales' => 'non', 'cartes_mobile' => 'empilees', 'angles' => 'standard', 'photos' => 'standard', 'relief' => 'ombre', 'grain' => 'non', 'fleches' => 'oui', 'etiquettes' => 'texte', 'surlignage' => 'couleur' );
 	$v      = (array) get_option( 'briise_apparence', array() );
 	$val    = $v[ $cle ] ?? $defaut[ $cle ];
 	return isset( $choix[ $cle ][ $val ] ) ? $val : $defaut[ $cle ];
@@ -107,8 +118,35 @@ function briise_apparence_enregistrer( $valeurs ) {
 }
 
 /**
+ * La page s'ouvre-t-elle sur le logo en grand (ouverture avec l'option br-ouv--logo) ?
+ * Alors le logo de l'en-tête s'efface en haut de page : il ne doit pas apparaître deux fois.
+ */
+function briise_page_ouverture_logo() {
+	static $r = null;
+	if ( null !== $r ) {
+		return $r;
+	}
+	$r = false;
+	if ( ! is_singular( 'page' ) && ! is_front_page() ) {
+		return $r;
+	}
+	$id = get_queried_object_id();
+	if ( ! $id ) {
+		return $r;
+	}
+	foreach ( parse_blocks( (string) get_post_field( 'post_content', $id ) ) as $b ) {
+		if ( empty( $b['blockName'] ) ) {
+			continue;
+		}
+		$r = (bool) preg_match( '/\bbr-ouv--logo\b/', $b['attrs']['className'] ?? '' );
+		break;
+	}
+	return $r;
+}
+
+/**
  * La page s'ouvre-t-elle sur une grande photo (bannière pleine largeur) ?
- * Les en-têtes capsule, îlots et bandeau flottent alors au-dessus.
+ * Les en-têtes capsule, îlots, bandeau, transparent et verre flottent alors au-dessus.
  */
 function briise_page_sur_photo() {
 	static $r = null;
@@ -127,7 +165,7 @@ function briise_page_sur_photo() {
 		if ( empty( $b['blockName'] ) ) {
 			continue;
 		}
-		$r = (bool) preg_match( '/\bbr-(banniere|ouv-plein|ouverture--banniere|ouverture--diaporama|ouverture--moitie)\b/', $b['attrs']['className'] ?? '' );
+		$r = (bool) preg_match( '/\bbr-(banniere|ouv-plein|ouverture--banniere|ouverture--diaporama|ouverture--video|ouverture--moitie)\b/', $b['attrs']['className'] ?? '' );
 		break;
 	}
 	return $r;
@@ -142,11 +180,19 @@ add_filter( 'body_class', function ( $classes ) {
 	$classes[] = 'br-titres--' . briise_apparence( 'titres' );
 	$classes[] = 'br-capitales--' . briise_apparence( 'capitales' );
 	$classes[] = 'br-cartes-mobile--' . briise_apparence( 'cartes_mobile' );
-	foreach ( array( 'angles', 'photos', 'relief', 'etiquettes', 'surlignage' ) as $cle ) {
+	foreach ( array( 'angles', 'photos', 'relief', 'grain', 'fleches', 'etiquettes', 'surlignage' ) as $cle ) {
 		$classes[] = 'br-' . $cle . '--' . briise_apparence( $cle );
 	}
-	if ( in_array( $e, array( 'capsule', 'ilots', 'bandeau' ), true ) && briise_page_sur_photo() ) {
+	if ( in_array( $e, array( 'capsule', 'ilots', 'bandeau', 'transparent', 'verre' ), true ) && briise_page_sur_photo() ) {
 		$classes[] = 'br-sur-photo';
+	}
+	if ( briise_page_ouverture_logo() ) {
+		$classes[] = 'br-logo-ouverture';
+	}
+	// Un pictogramme est donné dans Mon entreprise : il remplace le logo dans la barre quand on fait défiler.
+	$ent = function_exists( 'briise_reglage' ) ? (array) briise_reglage( 'briise_entreprise' ) : array();
+	if ( ! empty( $ent['pictogramme'] ) || ! empty( $ent['pictogramme_clair'] ) ) {
+		$classes[] = 'br-a-picto';
 	}
 	return $classes;
 } );
@@ -161,7 +207,7 @@ add_action( 'wp_enqueue_scripts', function () {
 
 /** Classes de personnalité actives (celles qui ne sont pas la valeur par défaut). */
 function briise_personnalite_classes() {
-	$defaut  = array( 'angles' => 'standard', 'photos' => 'standard', 'relief' => 'ombre', 'etiquettes' => 'texte', 'surlignage' => 'couleur' );
+	$defaut  = array( 'angles' => 'standard', 'photos' => 'standard', 'relief' => 'ombre', 'grain' => 'non', 'fleches' => 'oui', 'etiquettes' => 'texte', 'surlignage' => 'couleur' );
 	$classes = array();
 	foreach ( $defaut as $cle => $valeur ) {
 		if ( briise_apparence( $cle ) !== $valeur ) {
@@ -283,7 +329,7 @@ function briise_onglet_apparence() {
 	if ( isset( $_GET['ok'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		echo '<div class="notice notice-success"><p>Apparence enregistrée.</p></div>';
 	}
-	$titres = array( 'entete' => 'En-tête', 'pied' => 'Pied de page', 'mobile' => 'Sur téléphone', 'cartes' => 'Cartes de service', 'titres' => 'Titres de section', 'capitales' => 'Titres en capitales', 'cartes_mobile' => 'Sur téléphone, cartes et galeries', 'angles' => 'Personnalité : angles', 'photos' => 'Personnalité : forme des photos', 'relief' => 'Personnalité : relief des cartes', 'etiquettes' => 'Personnalité : étiquettes de section', 'surlignage' => 'Personnalité : mot surligné dans un titre' );
+	$titres = array( 'entete' => 'En-tête', 'pied' => 'Pied de page', 'mobile' => 'Sur téléphone', 'cartes' => 'Cartes de service', 'titres' => 'Titres de section', 'capitales' => 'Titres en capitales', 'cartes_mobile' => 'Sur téléphone, cartes et galeries', 'angles' => 'Personnalité : angles', 'photos' => 'Personnalité : forme des photos', 'relief' => 'Personnalité : relief des cartes', 'grain' => 'Personnalité : grain des fonds', 'fleches' => 'Personnalité : flèches des liens « Voir… »', 'etiquettes' => 'Personnalité : étiquettes de section', 'surlignage' => 'Personnalité : mot surligné dans un titre' );
 	echo '<p>Ces choix changent la forme de l’en-tête, du pied de page, du bas d’écran sur téléphone, des cartes de service, des titres de section et les polices, sur tout le site. Les textes, le téléphone et le bouton viennent toujours de Mon entreprise ; le contenu des pages ne change pas.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'briise_apparence' );

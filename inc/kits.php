@@ -70,6 +70,23 @@ function briise_kit_remplir( $markup, $liens = array(), $pages = array(), $titre
 		$id = briise_photo_media( $m[1] );
 		return esc_url( $id ? wp_get_attachment_image_url( $id, 'full' ) : briise_photo_exemple( $m[1] ) );
 	}, $markup );
+	// Vidéos ({{VIDEO:nom}}) : adresse du fichier de site (mp4, webm ou m4v seulement), sinon vidéo de la
+	// Médiathèque portant ce nom ; sans vidéo, l'adresse reste vide et l'image d'attente s'affiche.
+	$markup = preg_replace_callback( '/\{\{VIDEO:([a-z0-9-]+)\}\}/', function ( $m ) use ( $images ) {
+		if ( ! empty( $images[ $m[1] ] ) ) {
+			$u = $images[ $m[1] ];
+			$u = esc_url( 0 === strpos( $u, '/' ) ? home_url( $u ) : $u );
+			return preg_match( '/\.(mp4|webm|m4v)(\?.*)?$/i', $u ) ? $u : '';
+		}
+		$id = briise_photo_media( $m[1], 'video' );
+		return $id ? esc_url( wp_get_attachment_url( $id ) ) : '';
+	}, $markup );
+	// Documents ({{FICHIER:nom}}) : le PDF de la Médiathèque qui porte ce nom (la carte du mois, une brochure) ;
+	// sans fichier, le lien reste vide plutôt que de mener quelque part d'inventé.
+	$markup = preg_replace_callback( '/\{\{FICHIER:([a-z0-9-]+)\}\}/', function ( $m ) {
+		$id = briise_photo_media( $m[1], 'document' );
+		return $id ? esc_url( wp_get_attachment_url( $id ) ) : '#';
+	}, $markup );
 	// Les services du client, dans l'ordre : {{SERVICE:n}} (nom) et {{URL:service-n}} (page).
 	$services = $liens['__services'] ?? array();
 	$markup   = preg_replace_callback( '/\{\{URL:service-(\d)\}\}/', function ( $m ) use ( $services, $pages, $url ) {
@@ -102,24 +119,67 @@ function briise_kit_remplir( $markup, $liens = array(), $pages = array(), $titre
 /* ----- Photos : la Médiathèque remplace les images d'exemple ------------------------ */
 
 /**
- * Photo de la Médiathèque dont le fichier porte ce nom (« naissance-lange » trouve naissance-lange.jpg,
+ * Photo (ou vidéo, avec $type = 'video') de la Médiathèque dont le fichier porte ce nom (« naissance-lange » trouve naissance-lange.jpg,
  * naissance-lange.webp, naissance-lange-scaled.jpg…). Retourne son numéro, ou 0.
  */
-function briise_photo_media( $nom ) {
+/**
+ * Une photo dont le téléversement a été coupé (erreur « réponse valide » du serveur) peut rester dans la
+ * Médiathèque sans ses versions réduites : elle s'afficherait alors en taille d'origine partout, et lentement.
+ * Cette fonction en refait quelques-unes par appel (quatre photos, huit secondes au plus), pour ne jamais faire
+ * tomber la page sur un petit serveur. Retourne [ photos réparées, photos qui restent à réparer ].
+ */
+function briise_photos_reparer_lot( $max = 4, $secondes = 8 ) {
+	$debut  = microtime( true );
+	$ids    = get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'post_status' => 'inherit', 'numberposts' => 300, 'fields' => 'ids' ) );
+	$a_faire = array();
+	foreach ( $ids as $id ) {
+		$meta = wp_get_attachment_metadata( $id );
+		$fichier = get_attached_file( $id );
+		if ( $fichier && file_exists( $fichier ) && ( ! is_array( $meta ) || ( empty( $meta['sizes'] ) && ( ! isset( $meta['width'] ) || (int) $meta['width'] >= 800 ) ) ) ) {
+			$a_faire[] = $id;
+		}
+	}
+	$faites = 0;
+	if ( $a_faire ) {
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		wp_raise_memory_limit( 'image' );
+	}
+	foreach ( $a_faire as $id ) {
+		if ( $faites >= $max || ( microtime( true ) - $debut ) > $secondes ) {
+			break;
+		}
+		try {
+			$neuf = wp_generate_attachment_metadata( $id, get_attached_file( $id ) );
+			if ( $neuf ) {
+				wp_update_attachment_metadata( $id, $neuf );
+			}
+		} catch ( \Throwable $e ) {
+			continue;
+		}
+		++$faites;
+	}
+	return array( $faites, max( 0, count( $a_faire ) - $faites ) );
+}
+
+function briise_photo_media( $nom, $type = 'image' ) {
 	static $cache = array();
 	$nom = sanitize_title( $nom );
+	$cle = $type . ':' . $nom;
 	if ( '' === $nom ) {
 		return 0;
 	}
-	if ( isset( $cache[ $nom ] ) ) {
-		return $cache[ $nom ];
+	if ( isset( $cache[ $cle ] ) ) {
+		return $cache[ $cle ];
 	}
 	global $wpdb;
 	$id      = 0;
 	$proches = array();
 	$lignes  = $wpdb->get_results( $wpdb->prepare( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value LIKE %s ORDER BY post_id DESC", '%' . $wpdb->esc_like( $nom ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	foreach ( $lignes as $l ) {
-		if ( ! wp_attachment_is_image( (int) $l->post_id ) ) {
+		$bon_type = 'document' === $type
+			? 'application/pdf' === get_post_mime_type( (int) $l->post_id )
+			: wp_attachment_is( 'video' === $type ? 'video' : 'image', (int) $l->post_id );
+		if ( ! $bon_type ) {
 			continue;
 		}
 		$base = sanitize_title( pathinfo( $l->meta_value, PATHINFO_FILENAME ) );
@@ -135,7 +195,7 @@ function briise_photo_media( $nom ) {
 	if ( ! $id && $proches ) {
 		$id = $proches[0];
 	}
-	$cache[ $nom ] = $id;
+	$cache[ $cle ] = $id;
 	return $id;
 }
 
@@ -233,7 +293,8 @@ function briise_photos_relier() {
 	if ( get_option( 'briise_logos_noms' ) ) {
 		$photos += briise_logos_placer()['places'];
 	}
-	return array( $pages, $photos );
+	$repare = briise_photos_reparer_lot();
+	return array( $pages, $photos, $repare[0], $repare[1] );
 }
 
 add_action( 'admin_post_briise_photos', function () {
@@ -259,7 +320,7 @@ add_action( 'admin_post_briise_photos', function () {
  */
 function briise_plan_logos( $plan ) {
 	$noms = array();
-	foreach ( array( 'logo', 'logo_clair' ) as $cle ) {
+	foreach ( array( 'logo', 'logo_clair', 'pictogramme', 'pictogramme_clair' ) as $cle ) {
 		if ( ! empty( $plan[ $cle ] ) && is_string( $plan[ $cle ] ) ) {
 			$noms[ $cle ] = sanitize_title( $plan[ $cle ] );
 		}
@@ -280,7 +341,7 @@ function briise_logos_placer( $images = array(), $forcer = false ) {
 	$absents = array();
 	$places  = 0;
 	foreach ( (array) get_option( 'briise_logos_noms', array() ) as $cle => $nom ) {
-		$actuel = 'logo' === $cle ? (int) get_theme_mod( 'custom_logo' ) : (int) ( function_exists( 'briise_reglage' ) ? ( briise_reglage( 'briise_entreprise' )['logo_clair'] ?? 0 ) : 0 );
+		$actuel = 'logo' === $cle ? (int) get_theme_mod( 'custom_logo' ) : (int) ( function_exists( 'briise_reglage' ) ? ( briise_reglage( 'briise_entreprise' )[ $cle ] ?? 0 ) : 0 );
 		if ( $actuel && ! $forcer ) {
 			continue;
 		}
@@ -295,8 +356,8 @@ function briise_logos_placer( $images = array(), $forcer = false ) {
 			set_theme_mod( 'custom_logo', $id );
 			update_option( 'site_logo', $id );
 		} elseif ( function_exists( 'briise_reglage' ) ) {
-			$e               = briise_reglage( 'briise_entreprise' );
-			$e['logo_clair'] = $id;
+			$e         = briise_reglage( 'briise_entreprise' );
+			$e[ $cle ] = $id;
 			update_option( 'briise_entreprise', $e );
 		}
 		++$places;
@@ -528,7 +589,7 @@ function briise_plan_installer( $plan ) {
 
 	// 10. Forme de l'en-tête, du pied de page et du bas d'écran mobile.
 	if ( function_exists( 'briise_apparence_enregistrer' ) ) {
-		briise_apparence_enregistrer( array_map( 'sanitize_key', array_intersect_key( $plan, array_flip( array( 'entete', 'pied', 'mobile', 'cartes', 'titres', 'capitales', 'cartes_mobile', 'angles', 'photos', 'relief', 'etiquettes', 'surlignage' ) ) ) ) );
+		briise_apparence_enregistrer( array_map( 'sanitize_key', array_intersect_key( $plan, array_flip( array( 'entete', 'pied', 'mobile', 'cartes', 'titres', 'capitales', 'cartes_mobile', 'angles', 'photos', 'relief', 'grain', 'fleches', 'etiquettes', 'surlignage' ) ) ) ) );
 	}
 
 	if ( ! empty( $plan['kit'] ) ) {
@@ -560,6 +621,23 @@ function briise_appliquer_styles( $styles ) {
 		return;
 	}
 	$data = json_decode( (string) get_post_field( 'post_content', $post['ID'] ), true );
+	// Sans le droit « HTML non filtré » (multisite, ou DISALLOW_UNFILTERED_HTML), le fichier de site ne peut pas
+	// glisser de CSS dangereux dans les styles globaux : on applique le même nettoyage que l'éditeur de site.
+	if ( ! current_user_can( 'unfiltered_html' ) && class_exists( 'WP_Theme_JSON' ) ) {
+		$custom = $ajout['settings']['custom'] ?? null;
+		$ajout  = WP_Theme_JSON::remove_insecure_properties( array_merge( array( 'version' => 3 ), $ajout ) );
+		unset( $ajout['version'] );
+		// Les valeurs « custom » (arrondis, ombres…) sont gardées si ce sont de simples valeurs CSS.
+		if ( is_array( $custom ) ) {
+			$propre = function ( $v ) use ( &$propre ) {
+				if ( is_array( $v ) ) {
+					return array_filter( array_map( $propre, $v ), function ( $x ) { return null !== $x && array() !== $x; } );
+				}
+				return ( is_scalar( $v ) && ! preg_match( '/[<>{};\\]|url\s*\(|expression|javascript:|@import/i', (string) $v ) ) ? $v : null;
+			};
+			$ajout['settings']['custom'] = $propre( $custom );
+		}
+	}
 	$data = array_replace_recursive( is_array( $data ) ? $data : array(), $ajout );
 	$data['version']                     = $data['version'] ?? 3;
 	$data['isGlobalStylesUserThemeJSON'] = true;
@@ -766,7 +844,13 @@ function briise_photos_encadre() {
 		delete_transient( 'briise_photos_resultat_' . get_current_user_id() );
 		echo '<div class="notice notice-success inline"><p>' . ( $r[1]
 			? esc_html( sprintf( '%d photos placées, dans %d pages ou fiches.', $r[1], $r[0] ) )
-			: 'Aucune photo à placer : aucune image d’exemple n’a de photo du même nom dans la Médiathèque.' ) . '</p></div>';
+			: 'Aucune photo à placer : aucune image d’exemple n’a de photo du même nom dans la Médiathèque.' ) . '</p>';
+		if ( ! empty( $r[2] ) || ! empty( $r[3] ) ) {
+			echo '<p>' . esc_html( sprintf( '%d photos réparées (versions réduites recréées).', (int) $r[2] ) ) . ( $r[3]
+				? ' <strong>' . esc_html( sprintf( 'Il en reste %d : cliquez encore sur le bouton.', (int) $r[3] ) ) . '</strong>'
+				: '' ) . '</p>';
+		}
+		echo '</div>';
 	}
 	?>
 	<h2 class="title" id="br-photos">Placer les photos de la Médiathèque</h2>

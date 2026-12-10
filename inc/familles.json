@@ -42,6 +42,10 @@
 				"agrandi": [
 					"Photo qui s’agrandit",
 					"Le titre au centre, la photo dessous en carte arrondie, qui s’étend à toute la largeur quand on fait défiler."
+				],
+				"video": [
+					"Vidéo plein écran",
+					"Une boucle muette de quelques secondes sur toute la largeur, le texte posé dessus. À prévoir pour un restaurant, un lieu, un atelier : vidéo de 10 à 15 secondes, 720 p, 3 Mo au plus. Une image d’attente s’affiche tout de suite et remplace la vidéo si elle ne se lance pas."
 				]
 			},
 			"options": {
@@ -462,6 +466,26 @@
 				"sombre": [
 					"Vedette sombre",
 					"La formule mise en avant passe sur fond sombre, les autres restent claires."
+				]
+			}
+		},
+		"prixcat": {
+			"nom": "Prix par catégorie",
+			"classe": "br-prixcat",
+			"section": "prix-categories",
+			"defaut": "onglets",
+			"variantes": {
+				"onglets": [
+					"Onglets",
+					"Un groupe à la fois (le midi, le soir…) : le visiteur choisit son moment et voit toute la liste sans défiler. Sans script, les groupes se suivent. Dans l’éditeur, ils restent l’un sous l’autre."
+				],
+				"lateral": [
+					"Menu latéral",
+					"Un menu à gauche liste les groupes et suit le visiteur pendant qu’il lit ; sur téléphone, une rangée de pastilles. Pour une longue liste."
+				],
+				"colonnes": [
+					"Colonnes",
+					"Tout est visible, groupe après groupe, avec les catégories côte à côte. La forme simple, sans script."
 				]
 			}
 		},

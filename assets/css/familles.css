@@ -889,7 +889,7 @@
 	-webkit-mask: var(--br-i-coche) center / contain no-repeat;
 	mask: var(--br-i-coche) center / contain no-repeat;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) .br-coches li::before {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--biais) .br-coches li::before {
 	background: currentColor;
 }
 .br-ouv-media {
@@ -909,7 +909,11 @@
 /* Une seule photo, sauf pour le diaporama ; une vidéo passe devant la photo. */
 .br-ouverture:not(.br-ouverture--diaporama, .br-ouverture--tuiles) .br-ouv-media > .br-ouv-photo:not(:first-of-type),
 .br-ouverture--tuiles .br-ouv-media > .br-ouv-photo:nth-of-type(n + 4),
-.br-ouv-media:has(> .wp-block-video) > .br-ouv-photo {
+.br-ouv-media:has(> .wp-block-video video[src]:not([src=""])) > .br-ouv-photo {
+	display: none;
+}
+/* Vidéo sans fichier (pas encore déposée) : on ne montre que la photo. */
+.br-ouv-media > .wp-block-video:not(:has(video[src]:not([src=""]))) {
 	display: none;
 }
 .br-ouv-media > .wp-block-video {
@@ -939,6 +943,126 @@
 .br-ouv-pause svg {
 	width: 18px;
 	height: 18px;
+}
+
+/* ----- Pause et repères d'une ouverture : en bas, au centre, au-dessus de tout le reste ----- */
+.br-ouv-controles {
+	position: absolute;
+	left: 50%;
+	bottom: 1.5rem;
+	z-index: 6;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: .25rem;
+	padding: .25rem .6rem .25rem .25rem;
+	border-radius: 999px;
+	background: rgba(21, 23, 26, .5);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	color: #fff;
+}
+.br-ouv-controles .br-ouv-pause {
+	position: static;
+	background: transparent;
+}
+.br-ouv-controles .br-ouv-pause:is(:hover, :focus-visible) {
+	background: rgba(255, 255, 255, .16);
+}
+/* Un repère par photo : le point de la photo affichée s'allonge et se remplit en 6 secondes. */
+.br-diapo-point {
+	position: relative;
+	display: block;
+	width: 22px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	transition: width .3s ease;
+}
+.br-diapo-point::before,
+.br-diapo-point::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	height: 6px;
+	border-radius: 6px;
+	transform: translate(-50%, -50%);
+}
+.br-diapo-point::before {
+	width: 8px;
+	background: rgba(255, 255, 255, .55);
+	transition: width .3s ease;
+}
+.br-diapo-point::after {
+	width: 0;
+	left: calc(50% - 4px);
+	transform: translateY(-50%);
+	background: #fff;
+}
+.br-diapo-point[aria-current="true"] {
+	width: 46px;
+}
+.br-diapo-point[aria-current="true"]::before {
+	width: 34px;
+	left: 50%;
+}
+.br-diapo-point[aria-current="true"]::after {
+	left: calc(50% - 17px);
+	width: 34px;
+	transform-origin: left center;
+	transform: translateY(-50%) scaleX(0);
+	animation: br-repere 6s linear forwards;
+}
+.br-ouv-controles--pause .br-diapo-point[aria-current="true"]::after {
+	animation: none;
+	transform: translateY(-50%) scaleX(1);
+}
+.br-diapo-point:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: -4px;
+	border-radius: 8px;
+}
+@keyframes br-repere {
+	to { transform: translateY(-50%) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.br-diapo-point,
+	.br-diapo-point::before { transition: none; }
+	.br-diapo-point[aria-current="true"]::after { animation: none; transform: translateY(-50%) scaleX(1); }
+}
+/* Avec la carte d'infos (à droite, ou centrée en bas) : les commandes se rangent à gauche, sur la colonne du site. */
+.br-ouverture:has(.br-ouv-infos) > .br-ouv-controles {
+	left: max(1.25rem, calc((100% - var(--wp--style--global--content-size, 1200px)) / 2));
+	bottom: 2rem;
+	transform: none;
+}
+/* Avec la bande de services en bas, les commandes passent au-dessus. */
+.br-ouverture:has(> .br-defile--services) > .br-ouv-controles {
+	bottom: calc(1.25rem + clamp(4.5rem, 8vw, 6.5rem));
+}
+.br-ouverture:has(.br-ouv-infos):has(> .br-defile--services) > .br-ouv-controles {
+	bottom: calc(2rem + clamp(4.5rem, 8vw, 6.5rem));
+}
+@media (max-width: 781px) {
+	/* Sur téléphone la carte d'infos prend toute la largeur : les commandes montent au-dessus, centrées. */
+	.br-ouverture:has(.br-ouv-infos) > .br-ouv-controles {
+		left: 50%;
+		transform: translateX(-50%);
+		bottom: 8.5rem;
+	}
+	.br-ouverture:has(.br-ouv-infos):has(> .br-defile--services) > .br-ouv-controles {
+		bottom: calc(8.5rem + clamp(4.5rem, 8vw, 6.5rem));
+	}
+	/* De la place sous les atouts pour les commandes. */
+	.br-ouverture:has(> .br-ouv-controles) {
+		padding-bottom: 5.5rem !important;
+	}
+	.br-ouverture:has(> .br-ouv-controles):has(.br-ouv-infos) {
+		padding-bottom: 13.5rem !important;
+	}
 }
 
 /* ----- Photo à côté ----- */
@@ -1019,19 +1143,19 @@
 
 /* Une photo qui touche les bords n'est jamais arrondie : le coin laisserait voir le fond de la page.
    (La règle générale « .br-section .wp-block-image img » arrondit toute photo d'une section.) */
-.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--moitie, .br-ouverture--geant, .br-chiffres--photo) .wp-block-image img,
-.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-chiffres--photo) .wp-block-image {
+.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--moitie, .br-ouverture--geant, .br-chiffres--photo) .wp-block-image img,
+.br-section:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-chiffres--photo) .wp-block-image {
 	border-radius: 0 !important;
 }
 
 /* ----- Bannière et diaporama : la photo sur toute la largeur, le texte posé dessus ----- */
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) {
 	min-height: min(92vh, 52rem);
 	display: flex;
 	align-items: center;
 	color: #fff;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) > .br-ouv-grille {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) > .br-ouv-grille {
 	width: 100%;
 	position: static;
 	/* Le texte suit la même colonne que l'en-tête et les autres sections : le logo, le titre et les boutons
@@ -1040,46 +1164,46 @@
 	margin-left: auto !important;
 	margin-right: auto !important;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-media {
 	position: absolute !important;
 	inset: 0;
 	z-index: -1;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media::after {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-media::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: 1;
 	background: linear-gradient(90deg, rgba(15, 16, 18, .62) 0%, rgba(15, 16, 18, .34) 38%, rgba(15, 16, 18, 0) 68%);
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) :is(h1, .br-lead, .br-coches, .br-coches li) {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) :is(h1, .br-lead, .br-coches, .br-coches li) {
 	color: #fff;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-pastille {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-pastille {
 	background: rgba(255, 255, 255, .16);
 	color: #fff;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) .wp-block-button:not(.is-style-outline) .wp-element-button {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--biais) .wp-block-button:not(.is-style-outline) .wp-element-button {
 	background: var(--wp--preset--color--fond);
 	color: var(--wp--preset--color--texte);
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) .wp-block-button.is-style-outline .wp-element-button {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--biais) .wp-block-button.is-style-outline .wp-element-button {
 	border-color: currentColor;
 	color: inherit;
 }
 /* Sur photo ou fond foncé, le mot surligné reste lisible : blanc, souligné de la couleur d'accent.
    En aplat (br-surlignage--aplat), le mot a déjà son fond de couleur : pas de soulignement en plus. */
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) h1 mark {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--biais) h1 mark {
 	color: inherit !important;
 }
-body:not(.br-surlignage--aplat) :is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--biais) h1 mark {
+body:not(.br-surlignage--aplat) :is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--biais) h1 mark {
 	text-decoration: underline;
 	text-decoration-color: var(--wp--preset--color--accent);
 	text-decoration-thickness: .09em;
 	text-underline-offset: .12em;
 }
 /* Sous un en-tête qui flotte sur la photo : de la place pour lui. */
-body.br-sur-photo .wp-block-post-content > :is(.br-ouverture--banniere, .br-ouverture--diaporama):first-child {
+body.br-sur-photo .wp-block-post-content > :is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):first-child {
 	padding-top: calc(7rem + var(--wp--preset--spacing--50, 2rem)) !important;
 }
 /* Diaporama : les photos l'une sur l'autre, celle du moment en fondu (familles.js). Sans script : la première. */
@@ -1092,6 +1216,51 @@ body.br-sur-photo .wp-block-post-content > :is(.br-ouverture--banniere, .br-ouve
 .br-ouverture--diaporama .br-ouv-media:not(.br-diapo--actif) > .br-ouv-photo:first-child,
 .br-ouverture--diaporama .br-ouv-media > .br-ouv-photo.is-visible {
 	opacity: 1;
+}
+
+/* Options du Diaporama et de la bannière (facultatives, classe ajoutée à la section) :
+   br-ouv--centre : titre, phrase, boutons et atouts centrés, voile uniforme, carte d'infos centrée en bas.
+   br-ouv--flou : les photos sont légèrement floutées, pour que le texte reste lisible sur n'importe quelle image. */
+.br-ouv--centre .br-ouv-texte {
+	align-items: center;
+	text-align: center;
+	margin-inline: auto;
+	max-width: 46rem;
+}
+.br-ouv--centre .br-ouv-texte :is(.wp-block-buttons, .br-coches) {
+	justify-content: center;
+}
+.br-ouv--centre .br-ouv-media::after {
+	/* Voile plus dense derrière le texte centré, léger vers les bords : la photo respire, le logo reste lisible. */
+	background: radial-gradient(ellipse 70% 62% at 50% 46%, rgba(15, 16, 18, .6) 0%, rgba(15, 16, 18, .46) 55%, rgba(15, 16, 18, .3) 100%);
+}
+.br-ouverture.br-ouv--centre .br-ouv-infos {
+	left: 50%;
+	right: auto;
+	transform: translateX(-50%);
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: .45rem 1.5rem;
+	max-width: min(52rem, calc(100% - 2.5rem));
+	width: max-content;
+}
+@media (max-width: 781px) {
+	.br-ouverture.br-ouv--centre .br-ouv-infos {
+		left: 1.25rem;
+		right: 1.25rem;
+		transform: none;
+		flex-direction: column;
+		width: auto;
+		max-width: none;
+	}
+}
+.br-ouv--flou .br-ouv-media {
+	overflow: hidden;
+}
+.br-ouv--flou .br-ouv-media > .br-ouv-photo img {
+	filter: blur(2px);
+	transform: scale(1.03);
 }
 
 /* ----- Moitié-moitié : la photo collée au bord sur toute la hauteur ----- */
@@ -1392,20 +1561,16 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-ouv-infos strong {
 	font-weight: 600;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-infos {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-infos {
 	left: auto;
 	right: max(1.25rem, calc((100% - var(--wp--style--global--content-size, 1200px)) / 2));
 	bottom: 2rem;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama):has(.br-ouv-infos) .br-ouv-pause {
-	bottom: auto;
-	top: 1rem;
-}
 @media (max-width: 781px) {
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama):has(.br-ouv-infos) {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):has(.br-ouv-infos) {
 		padding-bottom: 9.5rem !important;
 	}
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-infos {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-infos {
 		left: 1.25rem;
 		right: 1.25rem;
 		max-width: none;
@@ -1416,7 +1581,7 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-ouverture:has(> .br-defile--services) {
 	padding-bottom: 0 !important;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama):has(> .br-defile--services) {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):has(> .br-defile--services) {
 	flex-direction: column;
 	justify-content: center;
 }
@@ -1427,7 +1592,7 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	background: transparent;
 	width: 100%;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama) > .br-defile--services {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) > .br-defile--services {
 	margin-top: auto !important;
 	background: rgba(15, 16, 18, .35);
 }
@@ -1449,12 +1614,12 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	color: var(--wp--preset--color--accent);
 }
 /* Bannière ou diaporama avec la bande de services : la carte d'infos remonte au-dessus de la bande. */
-:is(.br-ouverture--banniere, .br-ouverture--diaporama):has(> .br-defile--services) .br-ouv-infos {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):has(> .br-defile--services) .br-ouv-infos {
 	bottom: calc(2rem + clamp(4.5rem, 8vw, 6.5rem));
 }
 @media (max-width: 781px) {
 	/* Avec la carte d'infos et la bande : de la place pour la carte, entre le texte et la bande. */
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama):has(.br-ouv-infos):has(> .br-defile--services) > .br-ouv-grille {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):has(.br-ouv-infos):has(> .br-defile--services) > .br-ouv-grille {
 		padding-bottom: 10.5rem;
 	}
 }
@@ -1515,21 +1680,21 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	grid-column: 1;
 	transform: translateY(-2.5rem) rotate(-1.5deg);
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--mots, .br-ouverture--agrandi).br-titre--droite .br-ouv-texte {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--mots, .br-ouverture--agrandi).br-titre--droite .br-ouv-texte {
 	margin-left: auto;
 	align-items: flex-end;
 	text-align: right;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--mots, .br-ouverture--agrandi).br-titre--droite :is(.wp-block-buttons, .br-coches) {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--mots, .br-ouverture--agrandi).br-titre--droite :is(.wp-block-buttons, .br-coches) {
 	justify-content: flex-end;
 }
 .br-ouverture--mots.br-titre--droite .br-ouv-grille {
 	justify-content: flex-end;
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama).br-titre--droite .br-ouv-media::after {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video).br-titre--droite .br-ouv-media::after {
 	background: linear-gradient(270deg, rgba(15, 16, 18, .78) 0%, rgba(15, 16, 18, .55) 45%, rgba(15, 16, 18, .18) 100%);
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama).br-titre--droite .br-ouv-infos {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video).br-titre--droite .br-ouv-infos {
 	right: auto;
 	left: max(1.25rem, calc((100% - var(--wp--style--global--content-size, 1200px)) / 2));
 }
@@ -1540,13 +1705,13 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	justify-items: center;
 	row-gap: clamp(2rem, 5vw, 3.5rem);
 }
-:is(.br-ouverture--cote, .br-ouverture--arche, .br-ouverture--biais, .br-ouverture--geant, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--moitie, .br-ouverture--tuiles).br-titre--centre .br-ouv-texte {
+:is(.br-ouverture--cote, .br-ouverture--arche, .br-ouverture--biais, .br-ouverture--geant, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--moitie, .br-ouverture--tuiles).br-titre--centre .br-ouv-texte {
 	align-items: center;
 	margin-left: auto;
 	margin-right: auto;
 	text-align: center;
 }
-:is(.br-ouverture--cote, .br-ouverture--arche, .br-ouverture--biais, .br-ouverture--geant, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--moitie, .br-ouverture--tuiles).br-titre--centre :is(.wp-block-buttons, .br-coches) {
+:is(.br-ouverture--cote, .br-ouverture--arche, .br-ouverture--biais, .br-ouverture--geant, .br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--moitie, .br-ouverture--tuiles).br-titre--centre :is(.wp-block-buttons, .br-coches) {
 	justify-content: center;
 }
 :is(.br-ouverture--cote, .br-ouverture--biais).br-titre--centre .br-ouv-media {
@@ -1569,7 +1734,7 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 	width: min(100%, 52rem);
 	transform: rotate(-1deg);
 }
-:is(.br-ouverture--banniere, .br-ouverture--diaporama).br-titre--centre .br-ouv-media::after {
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video).br-titre--centre .br-ouv-media::after {
 	background: rgba(15, 16, 18, .6);
 }
 
@@ -1687,6 +1852,10 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 }
 .br-temoignages-note .br-note {
 	flex-wrap: wrap;
+}
+/* Titre centré : la note Google se centre aussi (grille et défilement), au lieu de rester à gauche sous le titre. */
+:is(.br-temoignages--grille, .br-temoignages--defile).br-titre--centre .br-temoignages-note .br-note {
+	justify-content: center;
 }
 
 /* Grille : les avis côte à côte, la note au-dessus. */
@@ -2852,6 +3021,12 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-formules--menu .br-price > .br-chip + h3, .br-formules--menu .br-price > .br-chip + h3 + .br-stat { grid-row: 2; }
 .br-formules--menu .br-price ul { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; padding: 0; list-style: none; margin-top: .5rem !important; font-size: .92rem; }
 .br-formules--menu .br-price .wp-block-buttons { padding-top: .8rem; }
+/* Menu sans cadre : seulement des filets fins entre les lignes, plus d'air, des noms et des prix plus grands. */
+.br-formules--menu .br-price { border: 0 !important; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent) !important; padding: 1.9rem 0 !important; }
+.br-formules--menu .br-prices > .wp-block-column:first-child .br-price { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent) !important; }
+.br-formules--menu .br-price h3 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 500; }
+.br-formules--menu .br-price h3::after { border-bottom: 1px dotted color-mix(in srgb, currentColor 45%, transparent); }
+.br-formules--menu .br-price .br-stat { font-size: clamp(1.6rem, 3vw, 2.2rem); }
 .br-formules:is(.br-formules--menu, .br-formules--bandes) .br-price > .br-chip { justify-self: start; }
 .br-formules--menu .br-price ul li { padding-left: 0 !important; }
 .br-formules--menu .br-price ul li::before { display: none !important; }
@@ -3119,16 +3294,389 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 /* Bannière sur téléphone : le sujet de la photo reste visible en haut, le texte se pose en bas sur un dégradé vertical.
    Le point de focalisation se règle avec --br-focus (ex. style="--br-focus: 30% 40%"). */
 @media (max-width: 781px) {
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama) {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) {
 		min-height: min(88vh, 40rem);
 		align-items: flex-end;
 	}
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media img {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-media img {
 		object-fit: cover;
 		object-position: var(--br-focus, 68% 30%);
 	}
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama) .br-ouv-media::after,
-	:is(.br-ouverture--banniere, .br-ouverture--diaporama):is(.br-titre--droite, .br-titre--centre) .br-ouv-media::after {
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video) .br-ouv-media::after,
+	:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video):is(.br-titre--droite, .br-titre--centre) .br-ouv-media::after {
 		background: linear-gradient(180deg, rgba(15, 16, 18, .05) 0%, rgba(15, 16, 18, .25) 30%, rgba(15, 16, 18, .85) 72%, rgba(15, 16, 18, .92) 100%);
 	}
 }
+
+/* ===== Prix par catégorie (famille br-prixcat) =========================================== */
+.br-prixcat .br-pc-groupes { margin-top: var(--wp--preset--spacing--50); display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+.br-pc-groupe-nom { font-size: var(--wp--preset--font-size--xx-large); margin: 0 0 1rem; }
+.br-pc-formule { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.25rem 1.75rem; margin-bottom: 2rem; border-radius: var(--wp--custom--rayon--moyen); background: var(--wp--preset--color--clair); box-shadow: var(--wp--custom--ombre--carte); }
+.br-pc-formule > * { margin: 0 !important; }
+.br-pc-formule-nom { font-weight: 600; font-size: 1.35rem; margin: 0 !important; }
+.br-pc-formule-prix { display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+.br-pc-formule-ligne { margin: 0 !important; font-size: .9rem; color: var(--wp--preset--color--texte-doux); }
+.br-pc-formule-ligne strong { display: block; font-size: 2rem; line-height: 1.1; color: var(--wp--preset--color--accent); font-weight: 600; }
+.br-pc-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem clamp(2rem, 4vw, 3.5rem); }
+.br-pc-cat-nom { margin: 0 0 .25rem; padding-bottom: .7rem; font-size: 1.5rem; border-bottom: 2px solid var(--wp--preset--color--accent); }
+.br-pc-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .9rem; align-items: baseline; padding: .95rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.br-pc-ligne > * { margin: 0 !important; grid-column: 1 / -1; }
+.br-pc-nom { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: .7rem; font-weight: 600; }
+.br-pc-nom::after { content: ""; flex: 1; border-bottom: 1px dotted color-mix(in srgb, currentColor 45%, transparent); transform: translateY(-.25em); }
+.br-pc-ligne:not(:has(.br-pc-prix)) .br-pc-nom::after { display: none; }
+.br-pc-prix { grid-column: 2; grid-row: 1; font-weight: 600; font-size: 1.2rem; color: var(--wp--preset--color--accent); }
+.br-pc-desc { font-size: .92rem; line-height: 1.5; margin-top: .2rem !important; }
+.br-prixcat > .br-muted { margin-top: 2rem; }
+/* Onglets : une barre sous le titre, un groupe visible à la fois (le script la crée et les cache). */
+.br-pc-onglets { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.75rem 0 0; }
+.br-pc-onglets button { min-height: 44px; padding: .55rem 1.4rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+.br-pc-onglets button[aria-selected="true"] { background: var(--wp--preset--color--accent); border-color: var(--wp--preset--color--accent); color: var(--wp--preset--color--clair); }
+.br-pc-onglets button:focus-visible { outline: 3px solid var(--wp--preset--color--accent); outline-offset: 3px; }
+.br-pc--onglets .br-pc-groupes { margin-top: 1.75rem; }
+.br-pc--onglets .br-pc-groupe[hidden] { display: none; }
+.br-pc--onglets .br-pc-groupe-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Onglets collés : la barre reste visible pendant qu'on lit la carte (elle prend le fond de la section). */
+.br-pc--onglets .br-pc-onglets { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 30; padding: .75rem 0; background: inherit; }
+.br-pc--onglets .br-pc-groupe { scroll-margin-top: 5.5rem; }
+/* Photo en tête d'un groupe (le midi, le soir…). */
+.br-pc-photo { margin: 0 0 1.75rem; }
+.br-pc-photo .wp-block-image { margin: 0; }
+.br-pc-photo img { width: 100%; aspect-ratio: 21 / 9 !important; object-fit: cover; }
+@media (max-width: 781px) { .br-pc-photo img { aspect-ratio: 16 / 9 !important; } }
+/* Bouton « Télécharger la carte en PDF » sous la liste. */
+.br-pc-pdf { margin-top: 2.25rem; }
+.br-pc-pdf .wp-block-buttons { justify-content: center; }
+/* Menu latéral : le menu à gauche suit le visiteur, la liste à droite. */
+.br-pc--lateral > .br-pc-corps { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); margin-top: var(--wp--preset--spacing--50); align-items: start; }
+.br-pc--lateral .br-pc-groupes { margin-top: 0; }
+.br-pc-nav { position: sticky; top: 6rem; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.br-pc-nav a { display: block; padding: .8rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); text-decoration: none; color: var(--wp--preset--color--texte-doux); }
+.br-pc-nav a[aria-current="true"] { color: var(--wp--preset--color--texte); font-weight: 600; }
+.br-pc-nav a:focus-visible { outline: 3px solid var(--wp--preset--color--accent); outline-offset: 2px; }
+.br-pc--lateral .br-pc-groupe { scroll-margin-top: 6rem; }
+@media (max-width: 781px) {
+	.br-pc--lateral > .br-pc-corps { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+	.br-pc-nav { position: sticky; top: 3.5rem; z-index: 2; display: flex; gap: .5rem; overflow-x: auto; border: 0; padding: .5rem 0; background: var(--wp--preset--color--fond); }
+	.br-pc-nav a { flex: none; padding: .45rem 1rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 999px; }
+	.br-pc-onglets { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; }
+	.br-pc-onglets button { flex: none; }
+	.br-pc-formule { padding: 1rem 1.25rem; }
+}
+
+/* Histoire : signature manuscrite sobre sous le texte (section « Notre histoire »). */
+.br-signature { font-family: var(--wp--preset--font-family--titres, inherit); font-size: 1.6rem; font-style: italic; font-weight: 600; margin: 1.5rem 0 1.25rem; }
+
+/* ===== Galerie de clips : courtes vidéos, chargées au clic ================================ */
+.br-clips-liste {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: 1.25rem;
+	margin-top: 2rem;
+}
+.br-clip {
+	margin: 0 !important;
+}
+.br-clip .wp-block-video {
+	margin: 0 !important;
+	border-radius: var(--wp--custom--forme--rayon, 1rem);
+	overflow: hidden;
+	background: var(--wp--preset--color--sombre);
+	box-shadow: var(--br-ombre, none);
+}
+.br-clip video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+	background: var(--wp--preset--color--sombre);
+}
+.br-clip figcaption {
+	margin: 0;
+	padding: .7rem 1rem .9rem;
+	font-size: .92rem;
+	color: var(--wp--preset--color--texte-doux);
+	background: var(--wp--preset--color--clair);
+	text-align: left;
+}
+/* Vidéo pas encore déposée : l'image d'attente seule, sans commandes inutiles. */
+.br-clip video:not([src]),
+.br-clip video[src=""] {
+	pointer-events: none;
+}
+
+/* ----- Ouverture « logo » : le logo en grand tient lieu de titre (option br-ouv--logo) ----------
+   Ni étiquette, ni phrase, ni atouts : le logo, les deux boutons et l'état du jour. */
+.br-ouv--logo .br-ouv-texte {
+	gap: 0;
+	align-items: center;
+	text-align: center;
+	margin-inline: auto;
+}
+.br-ouv--logo .br-ouv-logo {
+	margin: 0;
+	font-size: 0;
+	line-height: 0;
+}
+.br-ouv--logo .br-ouv-logo img {
+	display: inline-block;
+	width: min(440px, 74vw);
+	height: auto;
+}
+.br-ouv--logo .br-ouv-logo--texte {
+	font-size: var(--wp--preset--font-size--huge, 3.5rem);
+	line-height: 1.05;
+	color: #fff;
+}
+.br-ouv--logo .br-ouv-texte > .wp-block-buttons {
+	margin-top: 2.25rem !important;
+	justify-content: center;
+}
+
+/* ----- Formules avec grande photo (br-menu-photo-section) ------------------------------------------
+   Fond uni, texte foncé : les prix se lisent d'un coup d'œil. */
+.br-menu-photo-section .br-menu-photo {
+	position: relative;
+}
+.br-menu-photo-section .br-menu-plat {
+	position: absolute;
+	right: -1.25rem;
+	bottom: 2rem;
+	max-width: 17rem;
+	padding: 1rem 1.25rem;
+	border-radius: 1rem;
+	background: var(--wp--preset--color--clair, #fff);
+	box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .35);
+}
+.br-menu-photo-section .br-menu-plat-label {
+	margin: 0 0 .15rem;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--accent);
+}
+.br-menu-photo-section .br-menu-plat-nom {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--titres, inherit);
+	font-size: 1.35rem;
+	font-weight: 700;
+	line-height: 1.15;
+}
+.br-menu-liste {
+	margin: 1.25rem 0 2rem;
+}
+.br-menu-ligne {
+	padding: 1.15rem 0;
+	border-bottom: 1px solid var(--wp--preset--color--nuance);
+}
+.br-menu-tete {
+	display: flex;
+	align-items: baseline;
+	gap: 1rem;
+}
+.br-menu-tete::before {
+	content: "";
+	order: 1;
+	flex: 1;
+	border-bottom: 1.5px dotted color-mix(in srgb, var(--wp--preset--color--texte) 35%, transparent);
+	transform: translateY(-.3rem);
+}
+.br-menu-nom {
+	order: 0;
+	margin: 0;
+	font-family: var(--wp--preset--font-family--titres, inherit);
+	font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+	font-weight: 700;
+	line-height: 1.15;
+}
+.br-menu-prix {
+	order: 2;
+	margin: 0;
+	font-family: var(--wp--preset--font-family--titres, inherit);
+	font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+	font-weight: 700;
+	color: var(--wp--preset--color--accent);
+	white-space: nowrap;
+}
+.br-menu-bas {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem .75rem;
+	margin-top: .4rem;
+}
+.br-menu-detail {
+	margin: 0;
+	color: var(--wp--preset--color--texte);
+	line-height: 1.5;
+}
+@media (max-width: 781px) {
+	.br-menu-photo-section .br-menu-plat {
+		position: static;
+		max-width: none;
+		margin-top: -2.5rem;
+		margin-inline: 1rem;
+		position: relative;
+	}
+}
+
+/* ----- Fournisseurs sur une carte (br-prod-carte) -------------------------------------------------
+   Une carte dessinée, sans service tiers ni cookies ; les repères se placent en pourcentage. */
+.br-carte-dessin {
+	position: relative;
+	margin: 0;
+	aspect-ratio: 640 / 560;
+	overflow: hidden;
+	border-radius: 1.4rem;
+	border: 1px solid var(--wp--preset--color--nuance);
+	background:
+		linear-gradient(var(--wp--preset--color--nuance) 1px, transparent 1px) 0 0 / 40px 40px,
+		linear-gradient(90deg, var(--wp--preset--color--nuance) 1px, transparent 1px) 0 0 / 40px 40px,
+		var(--wp--preset--color--surface);
+}
+.br-carte-fond {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.br-carte-eau {
+	fill: none;
+	stroke: #bcd3d6;
+	stroke-width: 22;
+	stroke-linecap: round;
+}
+.br-carte-cercle {
+	fill: color-mix(in srgb, var(--wp--preset--color--accent) 6%, transparent);
+	stroke: var(--wp--preset--color--accent);
+	stroke-width: 1.5;
+	stroke-dasharray: 6 7;
+}
+.br-carte-rayon,
+.br-carte-riviere {
+	position: absolute;
+	font-size: .8rem;
+	font-weight: 600;
+}
+.br-carte-rayon {
+	left: 50%;
+	top: 6%;
+	transform: translateX(-50%);
+	color: var(--wp--preset--color--accent);
+}
+.br-carte-riviere {
+	left: 6%;
+	top: 76%;
+	font-style: italic;
+	font-weight: 500;
+	color: #5f8e94;
+}
+.br-carte-centre {
+	position: absolute;
+	left: 50%;
+	top: 48%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: .4rem;
+}
+.br-carte-centre::before {
+	content: "";
+	width: 2.4rem;
+	height: 2.4rem;
+	border-radius: 50%;
+	background: var(--wp--preset--color--texte);
+	box-shadow: 0 0 0 .4rem color-mix(in srgb, var(--wp--preset--color--texte) 14%, transparent);
+}
+.br-carte-centre b {
+	font-size: .85rem;
+	color: var(--wp--preset--color--texte);
+	white-space: nowrap;
+}
+.br-pin {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.1rem;
+	height: 2.1rem;
+	transform: translate(-50%, -50%);
+	border-radius: 50%;
+	background: var(--wp--preset--color--accent);
+	color: #fff;
+	font-weight: 700;
+	font-size: .95rem;
+	box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5);
+}
+.br-prod-liste {
+	margin: 1.25rem 0 1.75rem;
+	padding: 0;
+	list-style: none;
+	counter-reset: br-prod;
+}
+.br-prod-liste li {
+	counter-increment: br-prod;
+	display: grid;
+	grid-template-columns: 2.2rem 1fr auto;
+	grid-template-areas: "n nom km" "n prod km";
+	gap: 0 1rem;
+	align-items: center;
+	padding: .85rem 0;
+	border-bottom: 1px solid var(--wp--preset--color--nuance);
+}
+.br-prod-liste li::before {
+	content: counter(br-prod);
+	grid-area: n;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.2rem;
+	height: 2.2rem;
+	border-radius: 50%;
+	background: var(--wp--preset--color--accent);
+	color: #fff;
+	font-weight: 700;
+	font-size: .95rem;
+}
+.br-prod-liste strong {
+	grid-area: nom;
+	font-size: 1.05rem;
+}
+.br-prod-liste span {
+	grid-area: prod;
+	font-size: .95rem;
+	color: var(--wp--preset--color--texte-doux);
+}
+.br-prod-liste em {
+	grid-area: km;
+	font-style: normal;
+	font-weight: 600;
+	color: var(--wp--preset--color--accent);
+	white-space: nowrap;
+}
+
+
+/* ===== Carte cadeau : montants à choisir (br-cadeau-choix) =============================== */
+.br-cadeau-choix .br-montants { margin: 1.5rem 0 1rem; gap: .6rem; }
+.br-cadeau-choix .br-montants .wp-block-button__link { min-width: 5.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.br-cadeau-choix .br-montants .is-selected .wp-block-button__link { background: var(--wp--preset--color--accent); border-color: var(--wp--preset--color--accent); color: var(--wp--preset--color--clair); }
+.br-cadeau-choix .br-montants .wp-block-button__link:focus-visible { outline: 3px solid var(--wp--preset--color--accent); outline-offset: 3px; }
+.br-cadeau-choix .br-montants-descs { min-height: 3.2rem; margin-bottom: 1.25rem; }
+.br-cadeau-choix .br-montant-desc { margin: 0 0 .35rem; color: var(--wp--preset--color--texte-doux); }
+.br-cadeau-choix.br-cadeau-js .br-montant-desc:not(.is-actif) { display: none; }
+.br-cadeau-choix .br-cadeau-montant { transition: opacity .2s; }
+
+/* ===== Formules en cartes avec photo (br-formules-photo) ================================== */
+.br-formules-photo .br-formules-photo-liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: clamp(1.25rem, 3vw, 2rem); margin-top: var(--wp--preset--spacing--50); text-align: left; }
+.br-formules-photo .br-formules-photo-liste > .wp-block-column { flex: none; width: auto; margin: 0; }
+.br-formule-carte { height: 100%; overflow: hidden; border-radius: var(--wp--custom--rayon--moyen, 1rem); background: var(--wp--preset--color--clair); box-shadow: var(--wp--custom--ombre--carte, none); display: flex; flex-direction: column; }
+.br-formule-carte > .wp-block-image { margin: 0; }
+.br-formule-carte > .wp-block-image img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+.br-formule-corps { padding: 1.25rem 1.5rem 1.6rem; }
+.br-formule-tete { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }
+.br-formule-tete > * { margin: 0 !important; }
+.br-formule-tete h3 { font-size: 1.35rem; }
+.br-formule-prix { font-family: var(--wp--preset--font-family--texte, inherit); font-weight: 600; font-size: 1.2rem; color: var(--wp--preset--color--accent); white-space: nowrap; }
+.br-formule-corps .br-muted { margin: 0 0 .9rem; }
+.br-formules-photo > .wp-block-buttons { margin-top: 2rem; justify-content: center; }

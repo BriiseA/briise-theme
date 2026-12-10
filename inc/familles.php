@@ -71,7 +71,8 @@ add_action( 'enqueue_block_editor_assets', function () {
  * cache de page ; la prochaine date libre disparaît seule quand elle n'est plus à jour.
  * Sans aucune donnée, rien ne s'affiche.
  */
-add_shortcode( 'briise_infos_ouverture', function () {
+add_shortcode( 'briise_infos_ouverture', function ( $atts = array() ) {
+	$atts   = shortcode_atts( array( 'ville' => 'oui' ), (array) $atts );
 	$lignes = array();
 	$json   = function_exists( 'briise_horaires_json' ) ? briise_horaires_json() : '';
 	if ( $json ) {
@@ -90,12 +91,58 @@ add_shortcode( 'briise_infos_ouverture', function () {
 	}
 	$e     = function_exists( 'briise_theme_entreprise' ) ? briise_theme_entreprise() : array();
 	$ville = trim( (string) ( $e['city'] ?? '' ) );
-	if ( '' !== $ville ) {
+	if ( '' !== $ville && 'non' !== $atts['ville'] ) {
 		$lignes[] = '<li><span>Basé à <strong>' . esc_html( $ville ) . '</strong></span></li>';
 	}
 	// Seule la ligne « ouvert aujourd'hui » : la carte se cache si le navigateur ne peut rien en dire.
 	$seule = ( 1 === count( $lignes ) && $json ) ? ' br-ouv-infos--jour-seul' : '';
 	return $lignes ? '<ul class="br-ouv-infos' . $seule . '">' . implode( '', $lignes ) . '</ul>' : '';
+} );
+
+/**
+ * Logo en grand au centre d'une ouverture (option « logo » : classe br-ouv--logo).
+ * C'est le titre h1 de la page : l'image porte le nom du lieu en texte alternatif, lu par Google et
+ * les lecteurs d'écran. Version pour fond foncé du logo si elle existe, sinon le logo de l'en-tête,
+ * sinon le nom en texte. Le logo vient de Mon entreprise : le changer met l'ouverture à jour.
+ */
+add_shortcode( 'briise_logo_ouverture', function () {
+	$r   = function_exists( 'briise_reglage' ) ? (array) briise_reglage( 'briise_entreprise' ) : array();
+	$e   = function_exists( 'briise_theme_entreprise' ) ? briise_theme_entreprise() : array();
+	$nom = trim( (string) ( $e['name'] ?? get_bloginfo( 'name' ) ) );
+	$id  = (int) ( $r['logo_clair'] ?? 0 );
+	$id  = $id ? $id : (int) get_theme_mod( 'custom_logo' );
+	$img = $id ? wp_get_attachment_image_url( $id, 'full' ) : '';
+	if ( ! $img ) {
+		return '<h1 class="br-ouv-logo br-ouv-logo--texte">' . esc_html( $nom ) . '</h1>';
+	}
+	$ville = trim( (string) ( $e['city'] ?? '' ) );
+	$alt   = $nom . ( '' !== $ville ? ', ' . $ville : '' );
+	return '<h1 class="br-ouv-logo"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $alt ) . '" decoding="async" fetchpriority="high"></h1>';
+} );
+
+/**
+ * Carte dessinée des fournisseurs (section « Fournisseurs sur une carte »). Rien d'externe : un dessin
+ * en SVG, un cercle de distance, un repère numéroté par fournisseur placé en pourcentage (x,y) sur la carte.
+ * Exemple : [briise_carte_dessin centre="Mon nom" rayon="À moins de 40 km" riviere="la Loire" reperes="40,61;24,49"]
+ */
+add_shortcode( 'briise_carte_dessin', function ( $atts = array() ) {
+	$a    = shortcode_atts( array( 'centre' => '', 'rayon' => '', 'riviere' => '', 'reperes' => '' ), (array) $atts );
+	$pins = '';
+	$n    = 0;
+	foreach ( array_slice( explode( ';', (string) $a['reperes'] ), 0, 12 ) as $xy ) {
+		$c = array_map( 'floatval', explode( ',', $xy ) );
+		if ( 2 !== count( $c ) ) {
+			continue;
+		}
+		++$n;
+		$pins .= '<span class="br-pin" style="left:' . esc_attr( max( 4, min( 96, $c[0] ) ) ) . '%;top:' . esc_attr( max( 4, min( 96, $c[1] ) ) ) . '%">' . (int) $n . '</span>';
+	}
+	$svg = '<svg class="br-carte-fond" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="br-carte-eau" d="M-10 380 C 120 330, 190 300, 290 330 S 470 400, 650 300"/><circle class="br-carte-cercle" cx="320" cy="270" r="215"/></svg>';
+	return '<figure class="br-carte-dessin" role="img" aria-label="' . esc_attr( 'Carte : où se trouvent nos fournisseurs' ) . '">' . $svg
+		. ( '' !== $a['rayon'] ? '<span class="br-carte-rayon">' . esc_html( $a['rayon'] ) . '</span>' : '' )
+		. ( '' !== $a['riviere'] ? '<span class="br-carte-riviere">' . esc_html( $a['riviere'] ) . '</span>' : '' )
+		. ( '' !== $a['centre'] ? '<span class="br-carte-centre"><b>' . esc_html( $a['centre'] ) . '</b></span>' : '<span class="br-carte-centre"></span>' )
+		. $pins . '</figure>';
 } );
 
 /**

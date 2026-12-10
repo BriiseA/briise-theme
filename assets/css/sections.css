@@ -499,3 +499,56 @@
 .br-form-etapes-section{padding-top:clamp(1.25rem,3vw,2.5rem)!important}
 .br-form-tete{margin-bottom:var(--wp--preset--spacing--40)}
 .br-form-tete :is(.br-lead,p){max-width:none!important}
+
+
+/* ----- Boutons jumeaux : dans un même groupe, tous les boutons ont la même taille -----------------
+   Côte à côte ou empilés, la largeur est celle du plus large et la hauteur celle du plus haut.
+   Un bouton seul ne change pas. Sur téléphone, ils s'empilent sur toute la largeur. */
+.wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	align-items: stretch;
+	width: fit-content;
+	max-width: 100%;
+}
+.wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) > .wp-block-button {
+	display: flex;
+	margin: 0;
+	min-width: 0;
+}
+.wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) > .wp-block-button > .wp-block-button__link {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	box-sizing: border-box;
+}
+/* Alignement du groupe (sa largeur suit son contenu, l'alignement passe par les marges). */
+.wp-block-buttons.is-content-justification-center:has(> .wp-block-button ~ .wp-block-button),
+:is(.br-ouv--centre, .br-ouv--logo, .br-appel--carte, .br-appel--geant, .br-etapes-images, .br-ouverture.br-titre--centre) .wp-block-buttons:has(> .wp-block-button ~ .wp-block-button),
+.has-text-align-center .wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) {
+	margin-inline: auto;
+}
+.wp-block-buttons.is-content-justification-right:has(> .wp-block-button ~ .wp-block-button),
+:is(.br-ouverture--banniere, .br-ouverture--diaporama, .br-ouverture--video, .br-ouverture--mots, .br-ouverture--agrandi).br-titre--droite .wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) {
+	margin-inline-start: auto;
+}
+/* Dans les menus à grande photo, les deux boutons sont empilés. */
+.br-menu-photo-section .wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) {
+	grid-auto-flow: row;
+}
+@media (max-width: 600px) {
+	.wp-block-buttons:has(> .wp-block-button ~ .wp-block-button) {
+		grid-auto-flow: row;
+		width: 100%;
+	}
+}
+
+/* Une carte qui partage sa colonne avec un titre ou un texte (formulaire de réservation, de devis…)
+   prend la hauteur de son contenu : avec « height:100% » elle prenait celle de la colonne entière
+   et débordait sous la section, jusque dans le pied de page. */
+.br-section .wp-block-column > .br-card:not(:only-child) {
+	height: auto;
+}

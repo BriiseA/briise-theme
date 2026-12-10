@@ -1,9 +1,10 @@
 /**
  * Briise : comportements des familles de sections.
  * Services en onglets : la liste devient des onglets, un service affiché à la fois.
+ * Prix par catégorie : onglets (un groupe à la fois) ou menu latéral qui suit la lecture.
  * Services et avis en défilement : flèches « précédent » et « suivant ».
  * Ouverture en diaporama : les photos changent en fondu toutes les 6 secondes, bouton pause.
- * Ouverture avec vidéo : vidéo muette en boucle, bouton pause.
+ * Ouverture avec vidéo : vidéo muette en boucle, bouton pause. Galerie de clips : une seule vidéo joue à la fois.
  * Logos qui défilent, galerie en bande, réalisations en défilement.
  * Sans ce script, chaque version reste lisible : les onglets restent une grille de cartes,
  * le défilement se fait au doigt, à la souris ou au clavier.
@@ -159,6 +160,20 @@
 		parent.appendChild( b );
 	}
 
+	/* ----- Commandes d'une ouverture : bouton pause et repères, en bas de la section ----------
+	   Posées sur la section (pas dans la zone photo) : aucune carte, aucun en-tête flottant ne les recouvre. */
+	function commandes( section, etiquette ) {
+		var c = section.querySelector( ':scope > .br-ouv-controles' );
+		if ( ! c ) {
+			c = document.createElement( 'div' );
+			c.className = 'br-ouv-controles';
+			c.setAttribute( 'role', 'group' );
+			c.setAttribute( 'aria-label', etiquette );
+			section.appendChild( c );
+		}
+		return c;
+	}
+
 	/* ----- Ouverture en diaporama : les photos changent en fondu, le texte reste ------- */
 	function diaporama( section ) {
 		var media = section.querySelector( '.br-ouv-media' );
@@ -183,41 +198,89 @@
 		} );
 		var i = 0;
 		var minuterie = null;
+		var enPause = !! calme;
+		var ctrl = commandes( section, 'Défilement des photos' );
+		var points = [];
 		function montrer( n ) {
 			photos.forEach( function ( p, j ) {
 				p.classList.toggle( 'is-visible', j === n );
 			} );
+			points.forEach( function ( b, j ) {
+				b.setAttribute( 'aria-current', j === n ? 'true' : 'false' );
+			} );
+		}
+		// Relance l'animation de remplissage du repère actif (reprise après une pause, clic sur un repère).
+		function redemarrerRepere() {
+			var b = points[ i ];
+			if ( b ) {
+				b.setAttribute( 'aria-current', 'false' );
+				void b.offsetWidth;
+				b.setAttribute( 'aria-current', 'true' );
+			}
 		}
 		function suivante() {
 			i = ( i + 1 ) % photos.length;
 			montrer( i );
 		}
 		function arreter() {
+			enPause = true;
 			clearInterval( minuterie );
 			minuterie = null;
+			ctrl.classList.add( 'br-ouv-controles--pause' );
 		}
 		function reprendre() {
+			enPause = false;
+			ctrl.classList.remove( 'br-ouv-controles--pause' );
 			if ( ! minuterie ) {
 				minuterie = setInterval( suivante, 6000 );
 			}
+			redemarrerRepere();
 		}
 		media.classList.add( 'br-diapo--actif' );
+		// Bouton pause d'abord, puis un repère par photo : « où en est-on », et un clic pour aller à une photo.
+		if ( ! calme ) {
+			boutonPause( ctrl, arreter, reprendre, false );
+		}
+		points = photos.map( function ( p, n ) {
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.className = 'br-diapo-point';
+			b.setAttribute( 'aria-label', 'Photo ' + ( n + 1 ) + ' sur ' + photos.length );
+			b.addEventListener( 'click', function () {
+				i = n;
+				montrer( i );
+				if ( minuterie ) {
+					clearInterval( minuterie );
+					minuterie = setInterval( suivante, 6000 );
+				}
+				redemarrerRepere();
+			} );
+			ctrl.appendChild( b );
+			return b;
+		} );
 		montrer( 0 );
 		if ( calme ) {
-			// Moins d'animations demandé : la première photo reste, sans défilement.
+			// Moins d'animations demandé : pas de défilement, mais les repères permettent de changer de photo.
+			ctrl.classList.add( 'br-ouv-controles--pause' );
 			return;
 		}
-		reprendre();
-		boutonPause( media, arreter, reprendre, false );
+		minuterie = setInterval( suivante, 6000 );
 	}
 
 	/* ----- Ouverture avec vidéo : muette, en boucle, avec pause --------------------- */
 	function video( section ) {
-		var v = section.querySelector( '.br-ouv-media video' );
+		var v = section.querySelector( '.br-ouv-media video[src]:not([src=""])' );
 		if ( ! v || v.dataset.brPret ) {
 			return;
 		}
 		v.dataset.brPret = '1';
+		// Économie de données demandée : l'image d'attente reste, la vidéo ne se charge pas.
+		var reseau = navigator.connection || {};
+		if ( reseau.saveData ) {
+			v.removeAttribute( 'autoplay' );
+			v.preload = 'none';
+			return;
+		}
 		v.muted = true;
 		v.loop = true;
 		v.playsInline = true;
@@ -232,7 +295,21 @@
 				lecture.catch( function () {} );
 			}
 		}
-		boutonPause( section.querySelector( '.br-ouv-media' ), function () { v.pause(); }, function () { v.play(); }, calme );
+		boutonPause( commandes( section, 'Lecture de la vidéo' ), function () { v.pause(); }, function () { v.play(); }, calme );
+	}
+
+	/* ----- Galerie de clips : une seule vidéo joue à la fois ----------------------- */
+	function clips( section ) {
+		var videos = section.querySelectorAll( '.br-clip video' );
+		videos.forEach( function ( v ) {
+			v.addEventListener( 'play', function () {
+				videos.forEach( function ( autre ) {
+					if ( autre !== v && ! autre.paused ) {
+						autre.pause();
+					}
+				} );
+			} );
+		} );
 	}
 
 	/* ----- Logos qui défilent : la rangée est doublée (copie cachée aux lecteurs d'écran) et glisse
@@ -395,6 +472,167 @@
 		maj();
 	}
 
+
+	/* ----- Prix par catégorie : onglets, ou menu latéral qui suit la lecture ------------------- */
+	function prixOnglets( section ) {
+		var liste = section.querySelector( '.br-pc-groupes' );
+		var groupes = liste ? Array.prototype.slice.call( liste.children ).filter( function ( g ) {
+			return g.classList.contains( 'br-pc-groupe' );
+		} ) : [];
+		if ( groupes.length < 2 || section.classList.contains( 'br-pc--onglets' ) ) {
+			return;
+		}
+		var barre = document.createElement( 'div' );
+		barre.className = 'br-pc-onglets';
+		barre.setAttribute( 'role', 'tablist' );
+		var boutons = groupes.map( function ( g, i ) {
+			g.id = g.id || 'br-pc-' + ( ++compteur );
+			var nom = g.querySelector( '.br-pc-groupe-nom' );
+			var b = document.createElement( 'button' );
+			b.type = 'button';
+			b.id = g.id + '-onglet';
+			b.setAttribute( 'role', 'tab' );
+			b.setAttribute( 'aria-controls', g.id );
+			b.textContent = nom ? nom.textContent.trim() : 'Groupe ' + ( i + 1 );
+			g.setAttribute( 'role', 'tabpanel' );
+			g.setAttribute( 'aria-labelledby', b.id );
+			barre.appendChild( b );
+			return b;
+		} );
+		function choisir( i, focus ) {
+			boutons.forEach( function ( b, j ) {
+				b.setAttribute( 'aria-selected', i === j ? 'true' : 'false' );
+				b.tabIndex = i === j ? 0 : -1;
+				groupes[ j ].hidden = i !== j;
+			} );
+			if ( focus ) {
+				boutons[ i ].focus();
+			}
+		}
+		barre.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[role="tab"]' );
+			if ( b ) {
+				choisir( boutons.indexOf( b ) );
+			}
+		} );
+		barre.addEventListener( 'keydown', function ( e ) {
+			var i = boutons.indexOf( document.activeElement );
+			var cible = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: boutons.length - 1 }[ e.key ];
+			if ( i < 0 || cible === undefined ) {
+				return;
+			}
+			e.preventDefault();
+			choisir( ( cible + boutons.length ) % boutons.length, true );
+		} );
+		liste.parentNode.insertBefore( barre, liste );
+		section.classList.add( 'br-pc--onglets' );
+		// Un lien vers un groupe (ancre) ouvre l'onglet qui le contient.
+		var ancre = groupes.map( function ( g ) { return g.id; } ).indexOf( ( location.hash || '' ).slice( 1 ) );
+		choisir( ancre > -1 ? ancre : 0 );
+		// La barre reste collée en haut : quand on change d'onglet depuis le milieu de la liste, on remonte au début du groupe.
+		barre.addEventListener( 'click', function ( e ) {
+			var b = e.target.closest( '[role="tab"]' );
+			if ( b && barre.getBoundingClientRect().top <= 4 ) {
+				groupes[ boutons.indexOf( b ) ].scrollIntoView( { block: 'start' } );
+			}
+		} );
+	}
+
+	// Carte cadeau : choisir un montant change la carte, la phrase et le bouton.
+	function montantsCadeau( section ) {
+		var pastilles = Array.prototype.slice.call( section.querySelectorAll( '.br-montants .wp-block-button' ) );
+		var descs = Array.prototype.slice.call( section.querySelectorAll( '.br-montant-desc' ) );
+		var carte = section.querySelector( '.br-cadeau-montant' );
+		var bouton = section.querySelector( '.br-montant-bouton a' );
+		if ( pastilles.length < 2 || section.classList.contains( 'br-cadeau-js' ) ) {
+			return;
+		}
+		var texte = bouton ? bouton.textContent : '';
+		var coupe = texte.lastIndexOf( ' de ' );
+		var debut = coupe > -1 ? texte.slice( 0, coupe ) : texte;
+		section.classList.add( 'br-cadeau-js' );
+		function choisir( i ) {
+			var lien = pastilles[ i ].querySelector( 'a' );
+			var montant = lien.textContent.trim();
+			pastilles.forEach( function ( p, j ) {
+				p.classList.toggle( 'is-selected', i === j );
+				p.querySelector( 'a' ).setAttribute( 'aria-pressed', i === j ? 'true' : 'false' );
+			} );
+			descs.forEach( function ( d, j ) {
+				d.classList.toggle( 'is-actif', i === j );
+			} );
+			if ( carte ) {
+				carte.textContent = montant;
+			}
+			if ( bouton ) {
+				bouton.textContent = debut + ' de ' + montant;
+				bouton.href = lien.href;
+			}
+		}
+		pastilles.forEach( function ( p, i ) {
+			p.querySelector( 'a' ).addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				choisir( i );
+			} );
+		} );
+		choisir( 0 );
+	}
+
+	function prixLateral( section ) {
+		var liste = section.querySelector( '.br-pc-groupes' );
+		var groupes = liste ? Array.prototype.slice.call( liste.children ).filter( function ( g ) {
+			return g.classList.contains( 'br-pc-groupe' );
+		} ) : [];
+		if ( groupes.length < 2 || section.classList.contains( 'br-pc--lateral' ) ) {
+			return;
+		}
+		var nav = document.createElement( 'nav' );
+		nav.className = 'br-pc-nav';
+		nav.setAttribute( 'aria-label', 'Catégories' );
+		var liens = groupes.map( function ( g, i ) {
+			g.id = g.id || 'br-pc-' + ( ++compteur );
+			var nom = g.querySelector( '.br-pc-groupe-nom' );
+			var a = document.createElement( 'a' );
+			a.href = '#' + g.id;
+			a.textContent = nom ? nom.textContent.trim() : 'Groupe ' + ( i + 1 );
+			nav.appendChild( a );
+			return a;
+		} );
+		var corps = document.createElement( 'div' );
+		corps.className = 'br-pc-corps';
+		liste.parentNode.insertBefore( corps, liste );
+		corps.appendChild( nav );
+		corps.appendChild( liste );
+		section.classList.add( 'br-pc--lateral' );
+		function actif( i ) {
+			liens.forEach( function ( a, j ) {
+				if ( i === j ) {
+					a.setAttribute( 'aria-current', 'true' );
+				} else {
+					a.removeAttribute( 'aria-current' );
+				}
+			} );
+		}
+		actif( 0 );
+		if ( 'IntersectionObserver' in window ) {
+			var vus = {};
+			var obs = new IntersectionObserver( function ( entrees ) {
+				entrees.forEach( function ( e ) {
+					vus[ e.target.id ] = e.isIntersecting;
+				} );
+				for ( var i = 0; i < groupes.length; i++ ) {
+					if ( vus[ groupes[ i ].id ] ) {
+						actif( i );
+						break;
+					}
+				}
+			}, { rootMargin: '-15% 0px -65% 0px' } );
+			groupes.forEach( function ( g ) {
+				obs.observe( g );
+			} );
+		}
+	}
+
 	function demarrer() {
 		document.querySelectorAll( '.br-abonnement' ).forEach( abonnement );
 		document.querySelectorAll( '.br-mots' ).forEach( motsQuiChangent );
@@ -417,6 +655,9 @@
 			} );
 		} );
 		document.querySelectorAll( '.br-services--onglets' ).forEach( onglets );
+		document.querySelectorAll( '.br-prixcat--onglets' ).forEach( prixOnglets );
+		document.querySelectorAll( '.br-prixcat--lateral' ).forEach( prixLateral );
+		document.querySelectorAll( '.br-cadeau-choix' ).forEach( montantsCadeau );
 		document.querySelectorAll( '.br-services--defile' ).forEach( function ( s ) {
 			defilement( s );
 		} );
@@ -425,6 +666,7 @@
 		} );
 		document.querySelectorAll( '.br-ouverture--diaporama' ).forEach( diaporama );
 		document.querySelectorAll( '.br-ouverture' ).forEach( video );
+		document.querySelectorAll( '.br-clips' ).forEach( clips );
 	}
 
 	if ( document.readyState === 'loading' ) {

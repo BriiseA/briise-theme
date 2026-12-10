@@ -1,5 +1,36 @@
 # Historique des versions
 
+## 1.22.0
+
+- **En-têtes « Transparent sur la photo » et « Verre dépoli »** : la barre se pose directement sur la grande image d'ouverture (bannière, diaporama, vidéo, photo unique). Pleine au défilement, classique ailleurs et sur téléphone.
+- **Ouverture avec le logo en grand.** Option `br-ouv--logo` (builder : `ouverture({ logo: true })`) : le logo pour fond foncé de Mon entreprise tient lieu de titre au centre de l'image, avec les deux boutons et l'état du jour. Ni étiquette, ni phrase, ni atouts, et plus de ville répétée (`[briise_infos_ouverture ville="non"]`). Le logo est le h1 de la page, avec le nom et la ville en texte alternatif. En haut de page, la barre ne garde que le menu.
+- **Pictogramme dans la barre.** Deux nouveaux champs dans Mon entreprise > Identité : « Pictogramme » et « Pictogramme pour fond foncé » (clés `pictogramme` et `pictogramme_clair` du fichier de site). La partie dessinée du logo remplace le logo complet dans la barre, sur toutes les pages ; le logo complet reste en grand dans l'ouverture et le pied de page.
+- **Liens en boutons.** Nouvelle option de personnalité `fleches` (`oui` par défaut, `non` : boutons à contour sans flèche). Classe `br-arrow--plein` pour le bouton plein, une seule fois par section.
+- **Section « Formules avec grande photo ».** Une photo à gauche, la liste des formules à droite (nom, détail, prix, précision), deux boutons, fond uni, texte foncé.
+- **Section « Fournisseurs sur une carte ».** Une carte dessinée (sans service tiers ni cookies) avec un repère numéroté par fournisseur, et la liste à côté : nom, produit, distance. Raccourci `[briise_carte_dessin]`.
+- **Boutons jumeaux.** Dans un même groupe, tous les boutons ont la même taille (côte à côte ou empilés) ; sur téléphone, ils s'empilent sur toute la largeur. Un bouton seul ne change pas.
+- **Ouverture centrée moins floue.** Le flou des photos passe de 5 à 2 px ; un voile plus dense derrière le texte centré, léger vers les bords, garde le logo lisible.
+- **Prix par catégorie.** Onglets collés en haut pendant la lecture, photo facultative en tête de chaque groupe (`img` et `alt` dans le builder), bouton « Télécharger la carte en PDF » (`pdf: [texte, nom-du-fichier]`, repère `{{FICHIER:nom}}` : le PDF de la Médiathèque qui porte ce nom).
+- **Section « Carte cadeau : montants à choisir ».** Pastilles de montant, carte qui affiche le montant choisi, phrase et bouton qui suivent. Sans script, chaque pastille mène à la page d'action avec `?montant=` dans l'adresse.
+- **Section « Formules en cartes avec photo ».** Deux à quatre formules : photo, nom, prix, pour qui, ce qui est compris.
+- **Correction : formulaire qui débordait dans le pied de page.** Une carte qui partage sa colonne avec un titre ou un texte (formulaire de réservation, de devis) prend maintenant la hauteur de son contenu, au lieu de celle de la colonne.
+- **Sécurité.** `[briise_info]` n'affiche plus que les informations publiques de l'entreprise (nom, adresse, e-mail de contact…), jamais les adresses qui reçoivent les demandes. Import d'un fichier de site par un compte sans le droit « HTML non filtré » (multisite) : les styles globaux passent par le nettoyage de WordPress et les valeurs « custom » qui ressemblent à du code sont écartées.
+- **WordPress 7.2 : photos sans versions réduites.** WordPress 7.2 prépare les photos dans le navigateur et envoie chaque version réduite à part ; sur un petit serveur ou Playground ces envois échouent et la photo se charge en taille réelle. Quand « Photos en WebP » est actif, le socle repasse les photos par le serveur, comme en 7.1.
+- **Chargement des photos.** Chaque section dit la place que prennent ses photos (`sizes`) : une tuile de mosaïque ne télécharge plus la version pleine largeur ; filtre `briise_tailles_photos` pour une section ajoutée. Dans le diaporama d'ouverture, la première photo passe en priorité et les suivantes attendent. Une photo restée sans versions réduites après un téléversement coupé est réparée par « Placer les photos de la Médiathèque », quatre à la fois (huit secondes au plus par clic) pour ne jamais faire tomber la page ; le bouton dit combien il en reste.
+- **Socle : photos plus légères sans plantage.** La photo est réduite à 2 560 px avant sa conversion en WebP (une photo de téléphone épuisait la mémoire du serveur) ; au-delà de 60 millions de pixels, ou si le serveur manque de mémoire, elle est gardée telle quelle. La conversion ne touche que la photo d'origine envoyée depuis la Médiathèque : pas les versions réduites ni les envois faits par l'interface des WordPress récents (traitement des images dans le navigateur), où WordPress enregistre lui-même les versions réduites en WebP.
+- **Galerie en mosaïque** : chaque photo peut porter son propre texte alternatif dans le builder.
+- **Repère de progression du diaporama** : petits points cliquables avec une barre qui se remplit, bouton pause regroupé avec eux.
+- **Correction** : le bouton pause du diaporama était impossible à cliquer sous un en-tête flottant ; il est maintenant en bas de l'ouverture.
+
+- **Ouverture « Vidéo plein écran ».** Une boucle muette de quelques secondes sur toute la largeur, le texte posé dessus, avec bouton pause. Pensée pour un restaurant ou un lieu : vidéo de 10 à 15 secondes, 720 p, 3 Mo au plus, déposée dans la Médiathèque (pas de YouTube, donc pas de cookie en plus). Une image d'attente s'affiche tout de suite. Sans vidéo, ou si le visiteur a demandé de réduire les animations ou d'économiser ses données, la photo reste seule.
+- **Galerie de clips.** Trois courtes vidéos avec leur image d'attente. Rien ne se charge avant le clic, et une seule vidéo joue à la fois.
+- **Prix par catégorie.** Une section pour présenter ce que vous proposez par moment ou par type (le midi, le soir, le dimanche ; ou coupe, couleur, soin). Trois versions : onglets, menu latéral, colonnes. Une ligne sans prix s'affiche sans pointillés.
+- **Menu sans cadre.** Une version de « Formules et tarifs » en simple liste, sans contour, pour une carte de restaurant.
+- **Grain.** Nouvelle option de personnalité (Mon entreprise > Apparence) : `non`, `fin` ou `marque`. Une légère texture papier sur les fonds colorés des sections pleine largeur.
+- **Signature manuscrite.** Une petite classe `br-signature` pour clore une section « Notre histoire ».
+- **Logo de l'en-tête.** Le logo en image ne déborde plus de sa boîte. Le nom du site en texte ne passe plus sous le menu. L'en-tête « capsule » ne dépasse plus de l'écran entre 782 et 1180 px.
+- **Contrôle des collisions de classes.** `node collisions.js site.json` (dans `.github/outils`) signale une classe de section de votre site qui porte déjà le nom d'un composant du thème et en reprendrait les règles.
+
 ## 1.21.1
 
 - **Comparaison « Sur la photo ».** « Ce que vous évitez avec nous » peut se poser sur une grande photo sous un voile sombre : « ce qu’on voit souvent » en verre sombre à gauche, votre colonne en clair à droite. Sur téléphone, chaque sujet devient une paire empilée. C’est maintenant la version par défaut de la section ; « Deux colonnes » et « Lignes face à face » restent disponibles.

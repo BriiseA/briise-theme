@@ -56,3 +56,69 @@ add_action( 'wp_head', function () {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $url ) );
 	}
 }, 1 );
+
+/**
+ * Taille réelle des photos des sections.
+ *
+ * WordPress choisit la version d'une photo d'après sa largeur d'origine : sans indication, une photo
+ * de 2 560 px posée dans une tuile de 400 px se télécharge en grand. Chaque section dit ici la place
+ * qu'occupent ses photos, et le navigateur prend la version qui convient (celle de 400 px sur une tuile,
+ * celle de 2 560 px seulement en pleine largeur). Une photo qui a déjà son `sizes` n'est pas touchée.
+ *
+ * Filtre `briise_tailles_photos` : [ motif de classe => valeur de sizes ] pour ajouter ou corriger une section.
+ */
+function briise_tailles_photos() {
+	$mobile = '(max-width: 781px) 100vw';
+	return apply_filters(
+		'briise_tailles_photos',
+		array(
+			'/\bbr-galeries--bande\b/'                    => '(max-width: 781px) 80vw, 26vw',
+			'/\bbr-galeries--(?:mosaique|grille|polaroid)\b/' => $mobile . ', 50vw',
+			'/\bbr-menu-photo-section\b/'                 => $mobile . ', 46vw',
+			'/\bbr-formules-photo\b/'                     => $mobile . ', 34vw',
+			'/\bbr-pc-photo\b/'                           => $mobile . ', 1200px',
+		)
+	);
+}
+
+function briise_poser_tailles( $html, $sizes ) {
+	if ( false === strpos( $html, '<img' ) ) {
+		return $html;
+	}
+	$p = new WP_HTML_Tag_Processor( $html );
+	while ( $p->next_tag( 'img' ) ) {
+		if ( null === $p->get_attribute( 'sizes' ) ) {
+			$p->set_attribute( 'sizes', 'auto, ' . $sizes );
+		}
+	}
+	return $p->get_updated_html();
+}
+
+add_filter( 'render_block', function ( $html, $bloc ) {
+	// Diaporama d'ouverture : la première photo passe en priorité, les suivantes attendent qu'elle soit là.
+	if ( ! is_admin() && 'core/group' === $bloc['blockName'] && false !== strpos( (string) ( $bloc['attrs']['className'] ?? '' ), 'br-ouverture--diaporama' ) && false !== strpos( $html, '<img' ) ) {
+		$p = new WP_HTML_Tag_Processor( $html );
+		$n = 0;
+		while ( $p->next_tag( 'img' ) ) {
+			if ( $n++ > 0 && null === $p->get_attribute( 'fetchpriority' ) ) {
+				$p->set_attribute( 'fetchpriority', 'low' );
+			}
+		}
+		$html = $p->get_updated_html();
+	}
+	if ( is_admin() || ! in_array( $bloc['blockName'], array( 'core/group', 'core/column' ), true ) ) {
+		return $html;
+	}
+	$classe = (string) ( $bloc['attrs']['className'] ?? '' );
+	foreach ( briise_tailles_photos() as $motif => $sizes ) {
+		if ( $classe && preg_match( $motif, $classe ) ) {
+			return briise_poser_tailles( $html, $sizes );
+		}
+	}
+	// Une colonne : ses photos occupent sa largeur (50 % si elle n'en donne pas), une seule colonne sur téléphone.
+	if ( 'core/column' === $bloc['blockName'] ) {
+		$largeur = isset( $bloc['attrs']['width'] ) ? min( 100, max( 10, (int) $bloc['attrs']['width'] ) ) : 50;
+		return briise_poser_tailles( $html, '(max-width: 781px) 100vw, ' . $largeur . 'vw' );
+	}
+	return $html;
+}, 10, 2 );

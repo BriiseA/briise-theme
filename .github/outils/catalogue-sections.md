@@ -15,7 +15,7 @@ Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une s
 | `en-tete-mosaique` | En-tête de page avec trois photos | Variante quand vous avez trois bonnes photos : titre à gauche, mosaïque à droite. La grande photo est l’image mise en avant de la page ; les deux petites se remplacent d’un clic. | 2 photos | — |
 | `en-tete-page` | En-tête de page avec fil d’Ariane | Pour toutes les pages intérieures : fil d’Ariane automatique, titre, introduction et bouton d’action. | — | — |
 | `en-tete-photo` | En-tête de page avec photo | Pages de service, à propos : titre et introduction à gauche, photo nette à droite. La photo est l’image mise en avant de la page (1 400 px de large au moins) ; sans elle, le texte prend toute la largeur. | — | — |
-| `ouverture` | Ouverture (9 versions) | Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause. | 4 photos | — |
+| `ouverture` | Ouverture (10 versions) | Le haut de l’accueil : pastille, grand titre, phrase, bouton d’action et second bouton, trois atouts, et vos photos. Choisissez la forme dans le panneau « Version » : photo à côté, bannière plein écran, photo coupée en biais, moitié-moitié, arche, titre géant, diaporama, mosaïque en tuiles, titre avec photos ou photo qui s’agrandit. Le diaporama fait défiler en fondu les quatre photos ; la mosaïque en montre trois ; les autres versions, la première. Une carte d’infos se pose sur la photo : ouvert aujourd’hui, prochaine date libre (Horaires et annonces) et votre ville ; sans ces données, elle ne s’affiche pas. Une vidéo courte (bloc Vidéo, sans son) peut remplacer la photo : elle joue en boucle, avec un bouton pause. | 4 photos | — |
 | `ouverture-avant-apres` | Accueil avec avant / après | Rénovation, nettoyage, aménagement : le titre à gauche, une photo avant / après à faire glisser à droite. Les deux photos doivent être prises du même endroit, avec le même cadrage. | 2 photos | curseur avant / après ; sans script : deux photos |
 | `ouverture-bande` | Ouverture avec bande de services | La même ouverture, avec en bas vos services en grand sur une bande qui défile doucement (pause au survol, au clavier ou avec le bouton). Les noms viennent de vos pages de service : vérifiez qu’il y en a au moins quatre, ou retirez les noms en trop. | 4 photos, pages de service | défile (pause, immobile si moins d’animations) ; sans script : bande fixe |
 | `ouverture-carte` | Grande photo et carte de garanties | Une grande photo pleine largeur avec le titre, puis une carte posée à cheval sur la section suivante : trois faits vérifiables (délai, ancienneté, garantie) et le bouton d’action. | 1 photo | — |
@@ -25,19 +25,23 @@ Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une s
 | `ouverture-question` | Ouverture : une question pour commencer | Le haut de l’accueil avec, à la place de la photo, une carte qui pose une seule question et propose deux ou trois gros choix. Chaque choix mène à la bonne page ou au formulaire. Le mot qui change dans le titre se règle avec le bouton « Mots qui changent » de la barre d’outils (mots séparés par « / »). | — | — |
 | `ouverture-raccourcis` | Ouverture avec raccourcis vers les services | La même ouverture, avec en bas de la photo des pastilles qui mènent à vos pages de service (elles viennent de vos pages ; rien ne s’affiche sans elles). La carte d’infos peut montrer votre note Google si vous la renseignez dans Mon entreprise. | 4 photos | — |
 
-## Offre et tarifs (17)
+## Offre et tarifs (21)
 
 | Section | Titre | À quoi elle sert | Besoins | Dans le navigateur |
 | --- | --- | --- | --- | --- |
 | `abonnements` | Abonnements (mensuel ou annuel) | Pour les abonnements (cours, coaching, entretien, adhésion) : chaque formule a un prix au mois et un prix à l’année, et un sélecteur « Au mois / À l’année » en haut. Sans script, les deux prix restent affichés. Mêmes versions que « Formules et tarifs ». Seulement des prix réels. | prix réels, chiffres vérifiables | — |
 | `aides` | Aides et financement | Les aides, remboursements ou modes de paiement qui baissent le prix pour le client : aide publique, prise en charge (mutuelle, CPF, CESU…), paiement en plusieurs fois. Chaque carte renvoie au site officiel. Les montants changent souvent : vérifiez-les avant de publier, et datez-les. | — | — |
 | `benefices-photos` | Ce que ça change, en photos | Pages de service : trois bénéfices concrets pour le client, chacun avec sa photo. Ce qu’il y gagne, pas une liste de caractéristiques. | 3 photos | — |
+| `cadeau-montants` | Carte cadeau : montants à choisir | Trois montants en pastilles (30, 50, 100 €…) : la carte montre le montant choisi, une phrase dit ce qu’il permet d’offrir, et le bouton le reprend. Sans script, chaque pastille mène à la page d’action avec le montant dans l’adresse. Seulement des montants réels. | 1 photo, prix réels | — |
 | `carte-cadeau` | Carte cadeau | Offrir une prestation : un visuel de carte cadeau (photo, nom, montant) et le mode d’emploi en une phrase. | 1 photo, prix réels | — |
 | `ce-que-vous-recevez` | Ce que vous recevez | Montrer concrètement le résultat livré : une galerie en ligne, un dossier, un carnet d’entretien… dessiné sur un téléphone, avec trois éléments compris. | 4 photos | — |
 | `estimateur` | Estimateur de budget | Trois questions, une fourchette de prix honnête, puis la demande de devis. Le barème est le tableau : une ligne par choix (question, choix, montant bas, montant haut, ajoutés au total). Une question avec un seul choix devient une case à cocher. Les montants viennent du client, constatés sur ses chantiers. | prix réels | calcul de la fourchette ; sans script : barème en tableau |
 | `faits-icones` | Faits concrets avec icônes | Un lieu, un atelier, un service : six faits courts qui rassurent, chacun avec son icône. Icônes au choix par la classe du bloc : br-ic-soleil, thermometre, fauteuil, cintre, parking, horloge, bouclier, euro, maison, appareil, coeur, accessible. | 1 photo | — |
+| `formules-photo` | Formules en cartes avec photo | Trois formules (ou deux, ou quatre) en cartes : une photo, le nom, le prix et ce qui est compris. Pour un menu de groupe, un forfait, une prestation à plusieurs niveaux. Seulement des prix réels. | 3 photos, prix réels | — |
 | `lieux` | Où se passe la prestation | Deux ou trois lieux possibles (chez vous, dans nos locaux, en extérieur), chacun avec sa photo et ses faits. Le premier peut porter une pastille (« Idéal pour… »). | 3 photos | — |
+| `menu-photo` | Formules avec grande photo | Une grande photo d’un plat ou d’un produit, et à côté la liste de vos formules : nom, ce qui est compris, prix, une précision facultative. Fond uni, texte foncé, deux boutons. Pour un restaurant, un salon, un traiteur, tout métier qui vend des formules. | 1 photo, prix réels | — |
 | `modeles-cartes` | Quel modèle choisir, en cartes | Une carte par modèle ou par option, avec sa photo, sa place, son prix, pour qui il est fait et ses limites. Lisible sur mobile, plus parlant qu’un tableau. | 3 photos, prix réels | — |
+| `prix-categories` | Prix par catégorie (3 versions) | Une vraie liste de prix : chaque ligne a son nom, ses pointillés et son prix, rangée par catégorie (entrées, plats, coupes, couleurs…), avec une formule possible en tête de chaque groupe. Choisissez la forme dans le panneau « Version » : onglets (le visiteur choisit son moment et voit tout sans défiler), menu latéral qui suit le visiteur, ou tout visible en colonnes. Seulement des prix réels ; la liste complète des allergènes se tient à l’accueil du restaurant. | prix réels | — |
 | `prix-compris` | Prix et ce qu’il comprend | Les prix, puis deux listes courtes : ce qui est compris, ce qui ne l’est pas. Elles répondent à la peur numéro un du prospect, les mauvaises surprises sur le devis. | prix réels | — |
 | `service-alterne` | Service détaillé, image et texte alternés | Pages de service : chaque service avec sa photo, en alternance gauche et droite. | 2 photos | — |
 | `services` | Services (9 versions) | Vos services, chacun avec sa photo, son nom, deux phrases et le lien vers sa page. Choisissez la forme dans le panneau « Version » de la section : grille, grille asymétrique, liste en deux colonnes, service phare, défilement, onglets ou volets ; et la place du titre dans le panneau « Titre ». Le texte et les photos restent en place quand vous changez de version. Retirez ou dupliquez un service : chaque version s’adapte de 3 à 6 services. | 4 photos, pages de service | — |
@@ -47,7 +51,7 @@ Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une s
 | `tarifs-tableau` | Tableau de tarifs simple | Pour une liste de prestations nombreuses : une ligne par prestation. | prix réels | — |
 | `temps-prix` | Pourquoi ce prix : le temps passé | Justifier un prix par le travail qu’il représente : chaque étape et sa durée (« 30 min », « 2 h 30 »). Une barre colorée est dessinée à partir des durées. | — | — |
 
-## Confiance et preuves (18)
+## Confiance et preuves (20)
 
 | Section | Titre | À quoi elle sert | Besoins | Dans le navigateur |
 | --- | --- | --- | --- | --- |
@@ -60,8 +64,10 @@ Colonne « Besoins » : ce qu’il faut avoir avant de choisir la section. Une s
 | `comparaison` | Ce que vous évitez avec nous (3 versions) | Ce qui agace le plus les clients dans votre métier, et ce que vous faites autrement, ligne par ligne, avec une photo. Choisissez la forme dans le panneau « Version » : deux colonnes ou lignes face à face. Des pratiques que vous tenez vraiment ; ne nommez ni ne visez jamais un concurrent. | 1 photo | — |
 | `documents-garanties` | Garanties et documents à télécharger | Vos attestations en PDF : assurance décennale, qualification, Kbis. Remplacez chaque fichier (bouton « Remplacer » du bloc) et mettez la date à jour chaque année. Une attestation périmée fait plus de tort que pas d’attestation. | documents PDF à jour | — |
 | `galerie` | Galerie (5 versions) | Six photos de votre travail, de votre lieu ou de votre équipe ; chacune s’agrandit en plein écran au clic ou au clavier. Choisissez la forme dans le panneau « Version » : mosaïque, grille régulière, bande qui défile, photos posées en vrac ou une en grand. Le texte alternatif de chaque photo décrit vraiment ce qu’elle montre. | 6 photos | agrandissement au clic (WordPress) ; sans script : photos simples |
+| `galerie-clips` | Galerie de clips | Trois courtes vidéos de votre lieu, de votre travail ou de votre équipe, chacune avec son image d’attente. Rien ne se charge avant le clic, une seule joue à la fois. Vidéos de 10 à 20 secondes, 720 p, 3 à 5 Mo chacune au plus, déposées dans la Médiathèque (mp4). Sans vidéo, seule l’image d’attente s’affiche. | 3 photos | — |
 | `journee-racontee` | Une journée racontée en photos | Mariage, événement, chantier d’une journée : six moments dans l’ordre, chacun avec son heure et une phrase. Montre tout ce que le client reçoit, pas seulement les plus belles photos. | 6 photos | — |
 | `logos` | Logos (4 versions) | Les clients, partenaires ou labels qui vous font confiance, en logos. Choisissez la forme dans le panneau « Version » : en ligne, en grille de cartes, en bande qui défile (pause au survol, au clavier ou avec le bouton) ou discrets, à côté de leur titre. Un logo par client, son nom en texte alternatif, seulement avec son accord. | 5 photos, logos de clients, avec leur accord | — |
+| `producteurs-carte` | Fournisseurs sur une carte | Une carte dessinée avec un repère numéroté par fournisseur ou partenaire, et à côté la liste : nom, ce qu’il fournit, distance. Rien d’externe : pas de service de cartes, pas de cookies. À remplir avec les vrais noms, jamais inventés. | — | — |
 | `qualifications` | Qualifications et assurances | Une ligne discrète : le logo de chaque qualification (Qualibat, RGE, décennale…), une précision et le lien « Vérifier » vers l’annuaire officiel. Se remplit dans Mon entreprise > Entreprise ; une qualification périmée disparaît seule. Rien ne s’affiche si la fonction est coupée. | qualifications et assurances (Mon entreprise > Entreprise) | — |
 | `realisation-racontee` | Une réalisation racontée | Une réalisation qui raconte votre façon de travailler : la commune et la date, trois faits (délai, durée, matériaux), le besoin, la solution, l’avis du client et le résultat. Une vraie réalisation, des photos du chantier, l’avis avec l’accord du client. | 2 photos, avis réels, avec l’accord de leur auteur (jamais pour une profession réglementée) | — |
 | `realisations` | Dernières réalisations (automatique, 4 versions) | Accueil : les trois dernières réalisations publiées (menu Réalisations), avec un lien vers toutes. Forme au choix dans le panneau « Version » : grille, liste, une en grand, défilement. Se met à jour seule ; disparaît s’il n’y en a aucune. | fiches Réalisations publiées | — |
@@ -140,6 +146,7 @@ Une même section, plusieurs formes pour le même contenu. Dans le fichier de si
 | Diaporama | `br-ouverture--diaporama` | La photo sur toute la largeur, et les quatre photos de la section qui changent en fondu toutes les 6 secondes (bouton pause). Le titre et le bouton restent fixes. |
 | Titre avec photos | `br-ouverture--mots` | De petites photos arrondies glissées entre les mots du titre, tout au centre. Style magazine, pour un titre court. |
 | Photo qui s’agrandit | `br-ouverture--agrandi` | Le titre au centre, la photo dessous en carte arrondie, qui s’étend à toute la largeur quand on fait défiler. |
+| Vidéo plein écran | `br-ouverture--video` | Une boucle muette de quelques secondes sur toute la largeur, le texte posé dessus. À prévoir pour un restaurant, un lieu, un atelier : vidéo de 10 à 15 secondes, 720 p, 3 Mo au plus. Une image d’attente s’affiche tout de suite et remplace la vidéo si elle ne se lance pas. |
 
 Place du texte (panneau « Titre ») :
 
@@ -296,6 +303,14 @@ Options, combinables avec toutes les versions :
 | Bandes | `br-formules--bandes` | Une formule par ligne : nom et prix, détail, bouton. |
 | Vedette sombre | `br-formules--sombre` | La formule mise en avant passe sur fond sombre, les autres restent claires. |
 
+### Prix par catégorie (section `prix-categories`, par défaut : `onglets`)
+
+| Version | Classe | Forme |
+| --- | --- | --- |
+| Onglets | `br-prixcat--onglets` | Un groupe à la fois (le midi, le soir…) : le visiteur choisit son moment et voit toute la liste sans défiler. Sans script, les groupes se suivent. Dans l’éditeur, ils restent l’un sous l’autre. |
+| Menu latéral | `br-prixcat--lateral` | Un menu à gauche liste les groupes et suit le visiteur pendant qu’il lit ; sur téléphone, une rangée de pastilles. Pour une longue liste. |
+| Colonnes | `br-prixcat--colonnes` | Tout est visible, groupe après groupe, avec les catégories côte à côte. La forme simple, sans script. |
+
 ### Appel à l’action (section `bandeau-cta`, par défaut : `bandeau`)
 
 | Version | Classe | Forme |
@@ -340,7 +355,9 @@ Toutes les positions ne vont pas à toutes les sections : la marge écrase un ta
 | `etapes` | À gauche, Centré, Titre géant, Titre et filet |
 | `etapes-images` | À gauche, Centré, Titre et phrase côte à côte, Titre et filet |
 | `etapes-photos` | À gauche, Centré, Titre et filet |
+| `formules-photo` | À gauche, Centré, Titre et phrase côte à côte, Titre et filet, En marge à gauche, En marge à droite |
 | `galerie` | À gauche, Centré, À droite, Titre géant, Titre et filet |
+| `galerie-clips` | À gauche, Centré, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `histoire` | À gauche, Centré, Titre et phrase côte à côte, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `journee-racontee` | À gauche, Centré, Titre et phrase côte à côte, Titre et filet |
 | `lieux` | À gauche, Centré, Titre et phrase côte à côte, Titre et filet, En marge à gauche, En marge à droite |
@@ -348,6 +365,7 @@ Toutes les positions ne vont pas à toutes les sections : la marge écrase un ta
 | `ou-en-etes-vous` | À gauche, Centré, Titre et phrase côte à côte, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `pages-liees` | À gauche, Centré, À droite, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `pour-vous` | À gauche, Centré, Titre et phrase côte à côte, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
+| `prix-categories` | À gauche, Centré, Titre et phrase côte à côte, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `realisations` | À gauche, Centré, À droite, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
 | `realisations-galerie` | À gauche, Centré, À droite, Titre géant, Titre et filet |
 | `realisations-manuelle` | À gauche, Centré, À droite, Titre géant, Titre et filet, En marge à gauche, En marge à droite |
@@ -366,7 +384,7 @@ Clés du fichier de site (`"entete": "capsule"`…) ou Mon entreprise > Apparenc
 
 | Pièce | Valeurs |
 | --- | --- |
-| `entete` | `classique`, `capsule`, `ilots`, `logo-centre`, `medaillon`, `encadre`, `bandeau`, `barre-infos`, `menu-plein`, `deux-etages` |
+| `entete` | `classique`, `capsule`, `transparent`, `verre`, `ilots`, `logo-centre`, `medaillon`, `encadre`, `bandeau`, `barre-infos`, `menu-plein`, `deux-etages` |
 | `ouverture` | `cote`, `banniere`, `biais`, `moitie`, `arche`, `geant`, `diaporama`, `mots`, `agrandi`, `choix-prestation`, `eventail`, `deux-portes`, `carte`, `avant-apres`, `demande` |
 | `cartes` | `photo-fond`, `photo-haut`, `liste-filet` |
 | `titres` | `tete-lien`, `tete-deux-colonnes`, `grand-numero`, `marge` |
@@ -375,5 +393,7 @@ Clés du fichier de site (`"entete": "capsule"`…) ou Mon entreprise > Apparenc
 | `angles` | `standard`, `doux`, `droits`, `feuille`, `biseau` |
 | `photos` | `standard`, `arche`, `galet` |
 | `relief` | `ombre`, `bordure`, `plat` |
+| `grain` | `non`, `fin`, `marque` |
+| `fleches` | `oui`, `non` |
 | `etiquettes` | `texte`, `numerotees` |
 | `surlignage` | `couleur`, `aplat` |

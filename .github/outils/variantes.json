@@ -4,6 +4,8 @@
     "entete": {
       "classique": "existe",
       "capsule": "existe",
+      "transparent": "existe",
+      "verre": "existe",
       "ilots": "existe",
       "logo-centre": "existe",
       "medaillon": "existe",
@@ -71,6 +73,15 @@
       "ombre": "existe",
       "bordure": "existe",
       "plat": "existe"
+    },
+    "grain": {
+      "non": "existe",
+      "fin": "existe",
+      "marque": "existe"
+    },
+    "fleches": {
+      "oui": "existe",
+      "non": "existe"
     },
     "etiquettes": {
       "texte": "existe",

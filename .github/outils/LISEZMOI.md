@@ -9,6 +9,7 @@ Ces scripts fabriquent les fichiers du thème ; ils ne sont pas inclus dans `bri
 | `build_br_kits.js` | `inc/demarrage.json` : site de base et ouvertures ; `inc/kits.json` : modèles de page, pages légales ; fonction `rythme()` pour les fichiers de site |
 | `catalogue.py` | `catalogue-sections.md` : chaque section, à quoi elle sert, ce dont elle a besoin |
 | `parcours.json` | Grille des questions du visiteur (réflexion, pas un kit) |
+| `collisions.js` | Repère les classes de section d'un site (`node collisions.js exemples/site-client.json`) qui portent déjà le nom d'un composant du thème et en reprendraient les règles. À lancer avant la livraison ; un nom signalé se relit, il n'est pas forcément faux |
 | `contraste.py` | Vérification AA de la palette de base et des couleurs de chaque site d'exemple (lancée par GitHub à chaque envoi) |
 | `validate.js` | Contrôle de validité des blocs |
 | `exemples/build_lison.js` | Fichier de site d'exemple `exemples/site-lison.json` (cliente fictive Lison Vautrin, photographe à Olivet) |

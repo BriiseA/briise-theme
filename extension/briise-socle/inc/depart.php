@@ -183,7 +183,7 @@ function briise_depart_fichier() {
 	$pages_e     = array( 'cta_page' => $e['cta_page'] ?? 0, 'faq_page' => $e['faq_page'] ?? 0, 'person_page' => $e['person_page'] ?? 0 );
 	// Numéros propres à ce site : les pages sont retrouvées par leur adresse (cta, faq, personne),
 	// les images ne voyagent pas dans le fichier (elles sont dans la sauvegarde de l'hébergement).
-	foreach ( array( 'cta_page', 'faq_page', 'person_page', 'logo', 'logo_clair' ) as $cle ) {
+	foreach ( array( 'cta_page', 'faq_page', 'person_page', 'logo', 'logo_clair', 'pictogramme', 'pictogramme_clair' ) as $cle ) {
 		unset( $e[ $cle ] );
 	}
 

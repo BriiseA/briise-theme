@@ -348,7 +348,11 @@ add_action( 'init', function () {
 		if ( 'adresse' === $atts['champ'] ) {
 			return esc_html( briise_adresse_ligne() );
 		}
-		return isset( $e[ $atts['champ'] ] ) && is_string( $e[ $atts['champ'] ] ) ? esc_html( $e[ $atts['champ'] ] ) : '';
+		// Seulement les informations publiques : un contributeur ne doit pas pouvoir afficher, par exemple,
+		// les adresses qui reçoivent les demandes.
+		$publics = array( 'name', 'type', 'description', 'email', 'street', 'postal_code', 'city', 'country', 'price_range', 'person_name', 'person_job', 'cta_label' );
+		$champ   = sanitize_key( $atts['champ'] );
+		return in_array( $champ, $publics, true ) && isset( $e[ $champ ] ) && is_string( $e[ $champ ] ) ? esc_html( $e[ $champ ] ) : '';
 	} );
 } );
 
