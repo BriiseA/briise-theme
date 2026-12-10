@@ -19,10 +19,10 @@ function briise_photo_en_webp( $envoi, $contexte = 'upload' ) {
 	if ( ! briise_fonction( 'photos_webp' ) || ! empty( $envoi['error'] ) ) {
 		return $envoi;
 	}
-	// Seulement la photo d'origine envoyée depuis la Médiathèque classique. Les versions réduites que WordPress
-	// (ou le navigateur, avec le traitement des images côté visiteur des WordPress récents) envoie ensuite
-	// ne doivent pas être renommées : leurs noms sont déjà notés dans la fiche de la photo.
-	if ( 'upload' !== $contexte || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+	// Le traitement des photos dans le navigateur (WordPress 7.2) est coupé plus bas quand cette fonction est
+	// active : les versions réduites ne sont donc jamais envoyées une à une, et chaque envoi est une photo d'origine
+	// (Médiathèque, éditeur de blocs, import). Par prudence, la route d'envoi des versions réduites est ignorée.
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST && false !== strpos( (string) ( $_SERVER['REQUEST_URI'] ?? '' ), '/sideload' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		return $envoi;
 	}
 	if ( ! in_array( $envoi['type'] ?? '', array( 'image/jpeg', 'image/png' ), true ) ) {
