@@ -3680,3 +3680,16 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-formule-prix { font-family: var(--wp--preset--font-family--texte, inherit); font-weight: 600; font-size: 1.2rem; color: var(--wp--preset--color--accent); white-space: nowrap; }
 .br-formule-corps .br-muted { margin: 0 0 .9rem; }
 .br-formules-photo > .wp-block-buttons { margin-top: 2rem; justify-content: center; }
+
+/* Vrai plan (fabriqué par Briise Socle depuis OpenStreetMap) : le plan en gris clair, les repères aux couleurs du site. */
+.br-carte-reelle { aspect-ratio: auto; background: var(--wp--preset--color--surface); }
+.br-carte-plan { position: relative; }
+.br-carte-plan img { display: block; width: 100%; height: auto; }
+.br-carte-reelle .br-carte-centre--reel { transform: translate(-50%, -.8rem); }
+.br-carte-reelle .br-carte-centre--reel::before { width: 1.6rem; height: 1.6rem; box-shadow: 0 0 0 .35rem color-mix(in srgb, var(--wp--preset--color--texte) 18%, transparent); }
+.br-carte-reelle .br-carte-centre--reel b { padding: .15rem .55rem; border-radius: 999px; background: var(--wp--preset--color--clair); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.br-carte-reelle .br-pin { width: 1.9rem; height: 1.9rem; font-size: .85rem; border: 2px solid #fff; }
+.br-carte-cercle-reel { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px dashed var(--wp--preset--color--accent); background: color-mix(in srgb, var(--wp--preset--color--accent) 5%, transparent); pointer-events: none; }
+.br-carte-credit { position: absolute; right: .5rem; bottom: .4rem; padding: .1rem .45rem; border-radius: 4px; background: rgba(255, 255, 255, .85); font-size: .68rem; color: #333; }
+.br-carte-credit a { color: inherit; }
+.br-carte-reelle .br-pin { z-index: 2; }

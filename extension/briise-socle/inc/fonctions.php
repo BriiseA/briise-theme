@@ -100,6 +100,44 @@ add_action( 'wp_body_open', function () {
 	wp_print_inline_script_tag( "try{if(localStorage.getItem('br-bandeau')===document.getElementById('br-bandeau').dataset.id){document.getElementById('br-bandeau').hidden=true;}}catch(e){}" );
 } );
 
+/* ----- Blog activé : la page des articles existe et porte le nom choisi ------------------- */
+
+/**
+ * À l'enregistrement des Fonctions, avec le blog activé : crée la page des articles si le site n'en a
+ * pas (et la déclare à WordPress), sinon la renomme. Son adresse ne change que tant qu'aucun article
+ * n'est publié, pour ne casser aucun lien. Les commentaires sont fermés par défaut à la première activation.
+ */
+function briise_blog_page( $ancien, $nouveau ) {
+	if ( empty( $nouveau['blog'] ) ) {
+		return;
+	}
+	$nom = trim( (string) ( $nouveau['blog_nom'] ?? '' ) ) ?: 'Actualités';
+	$id  = (int) get_option( 'page_for_posts' );
+	$page = $id ? get_post( $id ) : null;
+	if ( ! $page || 'trash' === $page->post_status ) {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $nom, 'post_name' => sanitize_title( $nom ) ) );
+		if ( $id && ! is_wp_error( $id ) ) {
+			update_option( 'page_for_posts', $id );
+			if ( 'page' !== get_option( 'show_on_front' ) && get_option( 'page_on_front' ) ) {
+				update_option( 'show_on_front', 'page' );
+			}
+		}
+	} elseif ( $page->post_title !== $nom ) {
+		$maj = array( 'ID' => $id, 'post_title' => $nom );
+		if ( 0 === (int) wp_count_posts( 'post' )->publish ) {
+			$maj['post_name'] = sanitize_title( $nom );
+		}
+		wp_update_post( $maj );
+	}
+	if ( empty( $ancien['blog'] ) ) {
+		update_option( 'default_comment_status', 'closed' );
+	}
+}
+add_action( 'update_option_briise_fonctions', 'briise_blog_page', 10, 2 );
+add_action( 'add_option_briise_fonctions', function ( $nom, $valeur ) {
+	briise_blog_page( array(), $valeur );
+}, 10, 2 );
+
 /* ----- Blog désactivé : rien qui y mène dans l'administration ---------------- */
 
 add_action( 'admin_menu', function () {

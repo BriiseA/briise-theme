@@ -38,7 +38,7 @@ function briise_fonctions_liste() {
 		'animations'    => array( 'Animations d’apparition', 'Apparitions douces au défilement. Toujours coupées si le visiteur a demandé à réduire les animations.', true ),
 		'verrou'        => array( 'Verrouillage de l’accueil pour l’éditeur', 'L’éditeur modifie les textes et les images de l’accueil sans pouvoir casser sa structure. À désactiver pour un client autonome.', true ),
 		'seo'           => array( 'Référencement intégré', 'Title, meta description, Open Graph, données structurées et plan du site. Se coupe seul si Yoast, Rank Math, SEOPress ou All in One SEO est installé.', true ),
-		'blog'          => array( 'Blog', 'À activer seulement si le client publiera vraiment. Désactivé, le menu « Articles » disparaît et les articles sortent du plan du site.', false ),
+		'blog'          => array( 'Blog', 'À activer seulement si le client publiera vraiment. Activé : la page des articles est créée (nom réglable ci-dessous), les menus « Articles » apparaissent et l’Accueil propose d’écrire le premier article. Désactivé, le menu « Articles » disparaît et les articles sortent du plan du site.', false ),
 		'horaires_jour' => array( 'Mise en avant du jour', 'Dans les horaires et les plannings, la ligne du jour est surlignée.', true ),
 		'sommaire_faq'  => array( 'Sommaire des longues FAQ', 'À partir de 8 questions réparties en rubriques, un sommaire cliquable apparaît en haut de la page.', true ),
 		'retour_haut'   => array( 'Bouton « retour en haut »', 'Apparaît sur les longues pages après deux écrans de défilement, au-dessus du bouton fixe mobile.', true ),
@@ -159,7 +159,10 @@ function briise_defauts( $option ) {
 			}
 			return $out + array(
 				'realisations_nom' => 'Réalisations',
+				'blog_nom'         => 'Actualités',
 				'credit_texte' => 'Site réalisé par',
+				'credit_forme' => 'texte',
+				'credit_logo'  => 0,
 				'matomo_url' => '',
 				'matomo_id'  => '',
 				'gsc'        => '',
@@ -392,8 +395,11 @@ function briise_nettoie_fonctions( $in ) {
 	foreach ( briise_fonctions_liste() as $cle => $f ) {
 		$out[ $cle ] = ! empty( $in[ $cle ] );
 	}
+	$out['blog_nom']         = sanitize_text_field( (string) ( $in['blog_nom'] ?? '' ) ) ?: 'Actualités';
 	$out['realisations_nom'] = in_array( $in['realisations_nom'] ?? '', briise_realisations_noms(), true ) ? $in['realisations_nom'] : 'Réalisations';
 	$out['credit_texte']     = sanitize_text_field( (string) ( $in['credit_texte'] ?? '' ) ) ?: 'Site réalisé par';
+	$out['credit_forme']     = 'logo' === ( $in['credit_forme'] ?? '' ) ? 'logo' : 'texte';
+	$out['credit_logo']      = absint( $in['credit_logo'] ?? 0 );
 	$url = esc_url_raw( trim( (string) ( $in['matomo_url'] ?? '' ) ) );
 	$out['matomo_url'] = $url ? trailingslashit( preg_replace( '#/(matomo|piwik)\.(php|js)$#', '', $url ) ) : '';
 	$out['matomo_id']  = absint( $in['matomo_id'] ?? 0 ) ?: '';
@@ -493,5 +499,10 @@ function briise_credit_html() {
 	}
 	$f     = get_option( 'briise_fonctions', array() );
 	$texte = trim( (string) ( $f['credit_texte'] ?? '' ) ) ?: 'Site réalisé par';
+	// Logo de l'agence : l'image porte le nom « Briise » en texte alternatif, le lien reste une marque.
+	$logo = ( 'logo' === ( $f['credit_forme'] ?? '' ) && ! empty( $f['credit_logo'] ) ) ? wp_get_attachment_image_url( (int) $f['credit_logo'], 'medium' ) : '';
+	if ( $logo ) {
+		return '<span class="br-credit br-credit--logo">' . esc_html( $texte ) . ' <a href="https://briise.fr" rel="nofollow"><img src="' . esc_url( $logo ) . '" alt="Briise" height="22" loading="lazy" decoding="async"></a></span>';
+	}
 	return '<span class="br-credit">' . esc_html( $texte ) . ' <a href="https://briise.fr" rel="nofollow">Briise</a></span>';
 }

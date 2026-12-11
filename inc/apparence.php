@@ -98,10 +98,36 @@ function briise_apparence_choix() {
 	);
 }
 
+/**
+ * Aperçu de Mon entreprise > Apparence : la page d'accueil est chargée dans un cadre avec
+ * ?briise_apercu[entete]=verre… Seul un administrateur connecté le voit, et rien n'est enregistré.
+ */
+function briise_apparence_apercu() {
+	static $v = null;
+	if ( null !== $v ) {
+		return $v;
+	}
+	$v = array();
+	if ( is_admin() || empty( $_GET['briise_apercu'] ) || ! is_array( $_GET['briise_apercu'] ) || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return $v;
+	}
+	foreach ( wp_unslash( $_GET['briise_apercu'] ) as $cle => $val ) { // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+		$v[ sanitize_key( $cle ) ] = sanitize_key( (string) $val );
+	}
+	return $v;
+}
+
+add_action( 'template_redirect', function () {
+	if ( briise_apparence_apercu() ) {
+		show_admin_bar( false );
+		nocache_headers();
+	}
+} );
+
 function briise_apparence( $cle ) {
 	$choix  = briise_apparence_choix();
 	$defaut = array( 'entete' => 'classique', 'pied' => 'colonnes', 'mobile' => 'bouton', 'cartes' => 'photo-fond', 'titres' => 'tete-lien', 'capitales' => 'non', 'cartes_mobile' => 'empilees', 'angles' => 'standard', 'photos' => 'standard', 'relief' => 'ombre', 'grain' => 'non', 'fleches' => 'oui', 'etiquettes' => 'texte', 'surlignage' => 'couleur' );
-	$v      = (array) get_option( 'briise_apparence', array() );
+	$v      = array_merge( (array) get_option( 'briise_apparence', array() ), briise_apparence_apercu() );
 	$val    = $v[ $cle ] ?? $defaut[ $cle ];
 	return isset( $choix[ $cle ][ $val ] ) ? $val : $defaut[ $cle ];
 }
@@ -327,18 +353,25 @@ add_action( 'admin_post_briise_apparence', function () {
 
 function briise_onglet_apparence() {
 	if ( isset( $_GET['ok'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		echo '<div class="notice notice-success"><p>Apparence enregistrée.</p></div>';
+		echo '<div class="notice notice-success inline"><p>Apparence enregistrée.</p></div>';
 	}
-	$titres = array( 'entete' => 'En-tête', 'pied' => 'Pied de page', 'mobile' => 'Sur téléphone', 'cartes' => 'Cartes de service', 'titres' => 'Titres de section', 'capitales' => 'Titres en capitales', 'cartes_mobile' => 'Sur téléphone, cartes et galeries', 'angles' => 'Personnalité : angles', 'photos' => 'Personnalité : forme des photos', 'relief' => 'Personnalité : relief des cartes', 'grain' => 'Personnalité : grain des fonds', 'fleches' => 'Personnalité : flèches des liens « Voir… »', 'etiquettes' => 'Personnalité : étiquettes de section', 'surlignage' => 'Personnalité : mot surligné dans un titre' );
-	echo '<p>Ces choix changent la forme de l’en-tête, du pied de page, du bas d’écran sur téléphone, des cartes de service, des titres de section et les polices, sur tout le site. Les textes, le téléphone et le bouton viennent toujours de Mon entreprise ; le contenu des pages ne change pas.</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	$titres = array( 'entete' => 'Barre du haut', 'pied' => 'Bas de page', 'mobile' => 'Sur téléphone', 'cartes' => 'Cartes de service', 'titres' => 'Titres de section', 'capitales' => 'Titres en capitales', 'cartes_mobile' => 'Sur téléphone, cartes et galeries', 'angles' => 'Angles', 'photos' => 'Forme des photos', 'relief' => 'Relief des cartes', 'grain' => 'Grain des fonds', 'fleches' => 'Liens « Voir… »', 'etiquettes' => 'Étiquettes de section', 'surlignage' => 'Mot surligné dans un titre' );
+	// Les choix qui se voient le mieux dans l'aperçu d'abord.
+	$ordre  = array( 'entete', 'pied', 'fleches', 'mobile', 'cartes', 'titres', 'capitales', 'angles', 'photos', 'relief', 'grain', 'etiquettes', 'surlignage', 'cartes_mobile' );
+	$choix  = briise_apparence_choix();
+	echo '<p class="br-doux br-intro">Choisissez à gauche, regardez le résultat à droite : c’est votre vrai site. Rien ne change pour les visiteurs tant que vous n’avez pas enregistré.</p>';
+	echo '<div class="br-apparence br-colonnes br-colonnes--apercu">';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="br-carte">';
 	wp_nonce_field( 'briise_apparence' );
 	echo '<input type="hidden" name="action" value="briise_apparence">';
-	foreach ( briise_apparence_choix() as $cle => $options ) {
-		echo '<fieldset style="margin:1.5rem 0"><legend style="font-size:1.1em;font-weight:600;margin-bottom:.5rem">' . esc_html( $titres[ $cle ] ) . '</legend>';
-		foreach ( $options as $val => $o ) {
+	foreach ( $ordre as $cle ) {
+		if ( empty( $choix[ $cle ] ) ) {
+			continue;
+		}
+		echo '<fieldset><legend>' . esc_html( $titres[ $cle ] ?? $cle ) . '</legend><div class="br-choix-grille">';
+		foreach ( $choix[ $cle ] as $val => $o ) {
 			printf(
-				'<label style="display:block;margin:.4rem 0"><input type="radio" name="apparence[%1$s]" value="%2$s" %3$s> <strong>%4$s</strong> : %5$s</label>',
+				'<label class="br-option"><input type="radio" name="apparence[%1$s]" value="%2$s" %3$s><strong>%4$s</strong><span>%5$s</span></label>',
 				esc_attr( $cle ),
 				esc_attr( $val ),
 				checked( briise_apparence( $cle ), $val, false ),
@@ -346,11 +379,17 @@ function briise_onglet_apparence() {
 				esc_html( $o[1] )
 			);
 		}
-		echo '</fieldset>';
+		echo '</div></fieldset>';
 	}
 	if ( function_exists( 'briise_polices_formulaire' ) ) {
 		briise_polices_formulaire();
 	}
-	submit_button( 'Enregistrer' );
-	echo '</form>';
+	echo '<div class="br-barre-enregistrer"><span class="br-barre-etat" role="status"></span>';
+	submit_button( 'Enregistrer', 'primary', 'submit', false );
+	echo '</div></form>';
+	echo '<section class="br-carte" aria-label="Aperçu du site">';
+	echo '<div class="br-apercu-legende"><span>Aperçu de l’accueil</span><span class="br-appareils" role="group" aria-label="Taille de l’aperçu"><button type="button" aria-pressed="true" data-largeur="1280">Ordinateur</button><button type="button" aria-pressed="false" data-largeur="390">Téléphone</button></span></div>';
+	echo '<div class="br-site-cadre" data-br-site="' . esc_url( home_url( '/' ) ) . '"><iframe title="Aperçu de l’accueil du site" loading="lazy" tabindex="-1"></iframe></div>';
+	echo '<p class="br-doux">L’aperçu suit chaque choix : barre du haut en haut de page, bas de page et liens à l’endroit où ils se trouvent.</p>';
+	echo '</section></div>';
 }

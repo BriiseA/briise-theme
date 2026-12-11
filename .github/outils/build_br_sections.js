@@ -1103,13 +1103,24 @@ add('formules-photo', 'offre', 'Formules en cartes avec photo', 'Trois formules 
 
 // Fournisseurs sur une carte : une carte dessinée de la région (pas de service tiers, pas de cookies), un repère numéroté par
 // fournisseur, et à côté la liste : nom, ce qu'il fournit, distance. Les repères se placent en pourcentage (x, y) sur la carte.
-const carteDessin = (items, centre, rayon, riviere) =>
-  `[briise_carte_dessin centre="${fr(centre)}" rayon="${fr(rayon)}"${riviere ? ` riviere="${fr(riviere)}"` : ''} reperes="${items.map(([, , , x, y]) => x + ',' + y).join(';')}"]`;
-const producteursCarteSection = ({ label = 'Nos fournisseurs', titre = 'Ici, tout vient d’à côté', chapo = 'Une phrase sur la distance, la saison ou la façon de choisir vos fournisseurs.', centre = 'Votre nom', rayon = 'À moins de 40 km', riviere = '', items = [['Premier fournisseur', 'Ce qu’il fournit', '10', 35, 22], ['Deuxième fournisseur', 'Ce qu’il fournit', '15', 62, 15], ['Troisième fournisseur', 'Ce qu’il fournit', '20', 22, 55]], bouton = null, bg = 'fond' } = {}) =>
+// Distance à vol d'oiseau, en km arrondis : la même formule que Briise Socle.
+const kmEntre = ([la1, lo1], [la2, lo2]) => {
+  const r = (d) => d * Math.PI / 180;
+  const x = r(lo2 - lo1) * Math.cos(r((la1 + la2) / 2)), y = r(la2 - la1);
+  return Math.max(1, Math.round(6371 * Math.hypot(x, y)));
+};
+const carteDessin = (items, centre, rayon, riviere, coord, km) => {
+  const lieux = coord && items.every((it) => it[5] != null && it[6] != null)
+    ? ` lieux="${[[centre, ...coord], ...items.map((it) => [it[0], it[5], it[6]])].map(([n, la, lo]) => `${fr(n).replace(/[;|"\]]/g, ' ')};${la};${lo}`).join('|')}"${km ? ` km="${km}"` : ''}` : '';
+  return `[briise_carte_dessin centre="${fr(centre)}" rayon="${fr(rayon)}"${riviere ? ` riviere="${fr(riviere)}"` : ''} reperes="${items.map(([, , , x, y]) => x + ',' + y).join(';')}"${lieux}]`;
+};
+// Vrai plan : coord = [latitude, longitude] de l'entreprise, et pour chaque fournisseur ses coordonnées en 6e et 7e
+// valeurs ; la distance affichée est alors calculée. km = rayon du cercle sur le plan (facultatif).
+const producteursCarteSection = ({ label = 'Nos fournisseurs', titre = 'Ici, tout vient d’à côté', chapo = 'Une phrase sur la distance, la saison ou la façon de choisir vos fournisseurs.', centre = 'Votre nom', rayon = 'À moins de 40 km', riviere = '', coord = null, km = 0, items = [['Premier fournisseur', 'Ce qu’il fournit', '10', 35, 22], ['Deuxième fournisseur', 'Ce qu’il fournit', '15', 62, 15], ['Troisième fournisseur', 'Ce qu’il fournit', '20', 22, 55]], bouton = null, bg = 'fond' } = {}) =>
   Section('br-prod-carte', [Cols([
-    Col([Short(carteDessin(items, centre, rayon, riviere))], { width: '48%', verticalAlignment: 'center' }),
+    Col([Short(carteDessin(items, centre, rayon, riviere, coord, km))], { width: '48%', verticalAlignment: 'center' }),
     Col([Label(label), H(titre, 2), Lead(chapo),
-      cb('core/list', { ordered: true, className: 'br-prod-liste' }, items.map(([n, d, km]) => cb('core/list-item', { content: `<strong>${fr(n)}</strong> <span>${fr(d)}</span> <em>${km} km</em>` }))),
+      cb('core/list', { ordered: true, className: 'br-prod-liste' }, items.map(([n, d, dist, , , la, lo]) => cb('core/list-item', { content: `<strong>${fr(n)}</strong> <span>${fr(d)}</span> <em>${coord && la != null ? kmEntre(coord, [la, lo]) : dist} km</em>` }))),
       ...(bouton ? [Btns(Btn(bouton[0], bouton[1], 'is-style-outline'))] : [])], { width: '52%', verticalAlignment: 'center' }),
   ], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: bg });
 add('producteurs-carte', 'confiance', 'Fournisseurs sur une carte', 'Une carte dessinée avec un repère numéroté par fournisseur ou partenaire, et à côté la liste : nom, ce qu’il fournit, distance. Rien d’externe : pas de service de cartes, pas de cookies. À remplir avec les vrais noms, jamais inventés.',

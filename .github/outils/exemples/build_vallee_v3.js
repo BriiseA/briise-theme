@@ -20,7 +20,7 @@ const lister = (k, f) => { courante = k; return f(); };
 /* 1. ACCUEIL */
 out.accueil = lister('accueil', () => [
   ouverture({ version: 'diaporama', classe: 'br-ouv--centre br-ouv--flou', logo: true, pastille: 'Bistrot de saison · Beaugency', titre: 'Une cuisine qui suit les saisons', accent: '',
-    chapo: 'Maison Vallée, à deux pas de la Loire : des produits de moins de 40 km, une carte renouvelée chaque mois et des prix affichés. Menu du midi dès 19 €.',
+    chapo: 'Maison Vallée, à deux pas de la Loire : des produits de moins de 15 km, une carte renouvelée chaque mois et des prix affichés. Menu du midi dès 19 €.',
     second: ['Voir la carte et les prix', URL('la-carte')], atouts: ['Menu du midi dès 19 €', 'Carte renouvelée chaque mois', 'Terrasse de 24 couverts'],
     photos: [['salle-soir', 'La salle le soir, tables dressées sous les suspensions'], ['plat-sandre', 'Sandre de Loire rôti, beurre blanc et poireaux'], ['terrasse-midi', 'La terrasse ombragée à l’heure du déjeuner'], ['chef-passe', 'Étienne Vallée dressant une assiette au passe']], motsPhotos: [] }),
   Section('br-notre-histoire br-moment', [Cols([
@@ -43,9 +43,9 @@ out.accueil = lister('accueil', () => [
   galerieSection({ version: 'mosaique', label: 'Dans l’assiette', titre: 'Ce qui sort de la cuisine en ce moment', position: 'centre', photos: [
     ['plat-sandre', 'Sandre de Loire rôti, beurre blanc et poireaux'], ['plat-midi', 'Le plat du menu du midi'], ['plat-dessert', 'Tarte tatin et crème fraîche'], ['plat-famille', 'Le plat du menu famille du dimanche'], ['produits-marche', 'Les produits du marché sur le passe'], ['terrasse-midi', 'Un déjeuner sur la terrasse'] ] }),
   // Noms et distances d'exemple (entreprise fictive) : à remplacer par les vrais producteurs.
-  producteursCarteSection({ label: 'Nos producteurs', titre: 'Ici, tout vient d’à côté', chapo: 'Légumes, poisson, fromages et vins viennent de producteurs à moins de 40 km. Voici qui ils sont.',
-    centre: 'Maison Vallée', rayon: 'À moins de 40 km', riviere: 'la Loire', items: [
-      ['Le maraîcher de Tavers', 'Légumes de saison', '3', 40, 61], ['Le pêcheur de Loire', 'Sandre, brochet', '5', 24, 49], ['Le vigneron de Meung-sur-Loire', 'Vins de la carte', '7', 62, 27], ['Le fromager de Cléry-Saint-André', 'Fromages affinés', '13', 76, 43] ],
+  producteursCarteSection({ label: 'Nos producteurs', titre: 'Ici, tout vient d’à côté', chapo: 'Légumes, poisson, fromages et vins viennent de producteurs à moins de 15 km. Voici qui ils sont (producteurs fictifs, communes réelles).',
+    centre: 'Maison Vallée', rayon: 'À moins de 15 km', riviere: 'la Loire', coord: [47.7773, 1.6331], items: [
+      ['Le maraîcher de Tavers', 'Légumes de saison', '3', 40, 61, 47.7603, 1.6100], ['Le pêcheur de Lailly-en-Val', 'Sandre, brochet', '5', 24, 49, 47.7697, 1.6858], ['Le vigneron de Meung-sur-Loire', 'Vins de la carte', '7', 62, 27, 47.8283, 1.6986], ['Le fromager de Cléry-Saint-André', 'Fromages affinés', '13', 76, 43, 47.8217, 1.7542] ],
     bouton: ['Faire connaissance avec la maison', URL('le-restaurant')], bg: 'fond' }),
   avisSection({ version: 'grille', titre: 'Ce qu’en disent nos clients', lien: ['Lire les 138 avis sur Google', '#'], items: [
     ['Le sandre était cuit à la perfection, et le prix annoncé sur le site était celui de l’addition.', 'Hélène R.', 'Dîner de saison', 'plat-sandre'],
@@ -80,10 +80,6 @@ out.carte = lister('carte', () => [
           { nom: 'Desserts', lignes: [['Mousse au chocolat noir', '', 'Fleur de sel'], ['Tarte tatin', '', 'Crème fraîche épaisse']] },
         ] },
     ] }),
-  Section('br-prix-savoir', [Cols([
-    Col([Label('Ce qu’il faut savoir'), H('Les prix, et ce qu’ils comprennent', 2), Lead(`Pas de supplément caché : le service est compris, le pain et l’eau en carafe aussi. Pour offrir un repas, voyez la ${A('carte cadeau', 'carte-cadeau')} ; pour venir, les ${A('horaires et l’accès', 'infos-pratiques')}.`)], { width: '42%' }),
-    Col([Box('br-compris', [P('Compris dans le prix', 'br-compris-titre'), List(['Le pain, l’eau en carafe et le service', 'Une option végétarienne à chaque menu', 'Les modifications pour allergies, signalées à la réservation'], 'br-liste-oui'), P('Non compris', 'br-compris-titre is-non'), List(['Les boissons et le café', 'L’accord mets et vins (24 € de plus)'], 'br-liste-non')])], { width: '58%' }),
-  ], 'br-split')], { backgroundColor: 'fond' }),
   cta('Choisissez votre moment, on garde la table', 'Réservation en ligne en une minute. Pour les groupes de plus de 8, passez par la page dédiée.', 'terrasse-midi', 'La terrasse à l’heure du déjeuner'),
 ]);
 
@@ -128,7 +124,7 @@ out.restaurant = lister('restaurant', () => [
   tete('Étienne et Camille Vallée, en cuisine et en salle', 'Un bistrot de saison à Beaugency. Lui cuisine, elle reçoit, et tous deux connaissent les producteurs par leur prénom.', 'salle-midi', 'La salle au déjeuner, lumière du jour', 'Réserver une table'),
   Section('br-moment', [Cols([
     Col([Img('etienne-portrait', '4/5', 'is-style-br-arrondi', 'Étienne Vallée, chef, en veste de cuisine')], { width: '40%', verticalAlignment: 'center' }),
-    Col([Label('La cuisine'), H('Étienne : une carte qui change avec le marché', 2), P(`La carte est réécrite chaque mois, selon ce que les producteurs livrent (voir ${A('la carte du mois', 'la-carte')}). Quand le sandre manque, il n’y en a pas : le plat change.`), P('Les produits viennent de moins de 40 km. Le chef connaît ceux qui les cultivent, les pêchent ou les affinent.')], { width: '60%', verticalAlignment: 'center' }),
+    Col([Label('La cuisine'), H('Étienne : une carte qui change avec le marché', 2), P(`La carte est réécrite chaque mois, selon ce que les producteurs livrent (voir ${A('la carte du mois', 'la-carte')}). Quand le sandre manque, il n’y en a pas : le plat change.`), P('Les produits viennent de moins de 15 km. Le chef connaît ceux qui les cultivent, les pêchent ou les affinent.')], { width: '60%', verticalAlignment: 'center' }),
   ], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: 'surface' }),
   Section('br-moment', [Cols([
     Col([Label('La salle'), H('Camille : vous recevoir, simplement', 2), P('Camille tient la salle et la terrasse. Elle conseille un plat, un vin, ou vous dit franchement ce qui est le meilleur ce soir.'), P('Elle gère aussi les repas de groupe et les ' + A('cartes cadeaux', 'carte-cadeau') + ', et vous retrouverez les horaires et le plan sur la page ' + A('infos pratiques', 'infos-pratiques') + '.'), Arrow('Organiser un repas de groupe', URL('repas-de-groupe'))], { width: '60%', verticalAlignment: 'center' }),
@@ -136,7 +132,7 @@ out.restaurant = lister('restaurant', () => [
   ], 'br-split', { verticalAlignment: 'center' })], { backgroundColor: 'fond' }),
   Section('br-benefices br-titre--centre', [Head([Label('Les producteurs'), H('Quatre noms derrière la carte', 2)]), Cols([
     prod('maraicher-tavers', 'Le maraîcher de Tavers', 'Légumes', 'Tavers.', 'Livré la veille ou le matin même.'),
-    prod('pecheur-loire', 'Le pêcheur de Loire', 'Poissons', 'La Loire.', 'Sandre, brochet : selon la prise.'),
+    prod('pecheur-loire', 'Le pêcheur de Lailly-en-Val', 'Poissons', 'La Loire.', 'Sandre, brochet : selon la prise.'),
     prod('fromager-cleri', 'Le fromager de Cléry-Saint-André', 'Fromages', 'Cléry-Saint-André.', 'Affinages courts, au plateau.'),
     prod('produits-marche', 'Le vigneron de Meung-sur-Loire', 'Vins', 'Meung-sur-Loire.', 'Les vins de la carte, du verre à l’accord.'),
   ])], { backgroundColor: 'nuance' }),
@@ -215,7 +211,7 @@ out.infos = lister('infos', () => [
 const GOOGLE = 'https://www.google.com/maps/search/Maison+Vallée+Beaugency';
 const SLUG = { accueil: 'accueil', carte: 'la-carte', groupe: 'repas-de-groupe', restaurant: 'le-restaurant', cadeau: 'carte-cadeau', reserver: 'reserver', infos: 'infos-pratiques' };
 const META = {
-  accueil: ['Accueil', 'Restaurant de saison à Beaugency, dès 19 € | Maison Vallée', 'Maison Vallée, bistrot de saison à Beaugency : produits à moins de 40 km, carte renouvelée chaque mois, prix affichés. Menu du midi dès 19 €.', false],
+  accueil: ['Accueil', 'Restaurant de saison à Beaugency, dès 19 € | Maison Vallée', 'Maison Vallée, bistrot de saison à Beaugency : produits à moins de 15 km, carte renouvelée chaque mois, prix affichés. Menu du midi dès 19 €.', false],
   carte: ['La carte', 'La carte et les prix, menu du midi dès 19 € | Maison Vallée', 'La carte du mois de Maison Vallée à Beaugency : menu du midi dès 19 €, dîner de saison 36 €, menu famille du dimanche 32 €. Tous les prix affichés.', true],
   restaurant: ['Le restaurant', 'Restaurant de saison à Beaugency, Étienne et Camille Vallée', 'Étienne cuisine, Camille reçoit : un bistrot de saison à Beaugency, des producteurs locaux nommés, une salle de 38 couverts et une terrasse de 24.', true],
   groupe: ['Repas de groupe', 'Repas de groupe à Beaugency, 8 à 38 | Maison Vallée', 'Anniversaire, association, repas de famille ou d’équipe à Beaugency : salle ou terrasse, de 8 à 38 personnes, dès 38 € par personne. Réponse sous 24 h.', true],
@@ -236,7 +232,7 @@ const jour = (o, p) => (o ? { ouvert: true, plages: p } : { ouvert: false, plage
 const site = {
   entreprise: {
     name: 'Maison Vallée', slogan: 'Bistrot de saison à Beaugency', type: 'Restaurant',
-    description: 'Bistrot de saison à Beaugency, au bord de la Loire : produits à moins de 40 km, carte renouvelée chaque mois, menu du midi dès 19 € (entreprise fictive).',
+    description: 'Bistrot de saison à Beaugency, au bord de la Loire : produits à moins de 15 km, carte renouvelée chaque mois, menu du midi dès 19 € (entreprise fictive).',
     email: 'contact@maison-vallee.example', telephone: '02 38 00 45 67',
     street: '6 rue du Pont (adresse fictive)', postal_code: '45190', city: 'Beaugency', country: 'FR',
     areas: ['Beaugency', 'Meung-sur-Loire', 'Cléry-Saint-André', 'Orléans'],

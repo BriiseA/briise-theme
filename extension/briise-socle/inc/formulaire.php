@@ -421,7 +421,7 @@ add_action( 'admin_post_briise_installer_extensions', function () {
 		$bilan[] = is_wp_error( $actif ) ? $e[0] . ' : activation impossible (' . $actif->get_error_message() . ').' : $e[0] . ' : installé et activé.';
 	}
 	set_transient( 'briise_extensions_' . get_current_user_id(), $bilan, 120 );
-	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=fonctions#br-formulaires' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=formulaires#br-formulaires' ) );
 	exit;
 } );
 
@@ -447,13 +447,13 @@ add_action( 'admin_post_briise_formulaire_creer', function () {
 	}
 	$r    = briise_formulaire_creer( $type );
 	set_transient( 'briise_formulaire_' . get_current_user_id(), is_wp_error( $r ) ? $r->get_error_message() : (int) $r, 120 );
-	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=fonctions#br-formulaires' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=formulaires#br-formulaires' ) );
 	exit;
 } );
 
 add_action( 'briise_onglet_apres', function ( $onglet ) {
-	if ( 'fonctions' === $onglet && current_user_can( 'manage_options' ) ) {
-		echo '<div class="br-admin">';
+	if ( 'formulaires' === $onglet && current_user_can( 'manage_options' ) ) {
+		echo '<div class="br-carte br-reglages-form">';
 		briise_formulaires_encadre();
 		echo '</div>';
 	}
@@ -472,7 +472,7 @@ function briise_formulaires_encadre() {
 		delete_transient( 'briise_extensions_' . get_current_user_id() );
 		echo '<div class="notice notice-info inline"><p>' . implode( '<br>', array_map( 'esc_html', (array) $bilan ) ) . '</p></div>';
 	}
-	echo '<h2 class="title" id="br-formulaires">Formulaires</h2>';
+	echo '<h2 id="br-formulaires">Créer et gérer les formulaires</h2>';
 	if ( ! briise_fluentforms_actif() ) {
 		echo '<p class="description">Les formulaires de devis et de contact utilisent l’extension gratuite <strong>Fluent Forms</strong>, et <strong>FluentSMTP</strong> pour que les e-mails arrivent. En attendant, les pages affichent le téléphone et l’e-mail.</p>';
 		echo briise_extensions_bouton(); // phpcs:ignore WordPress.Security.EscapeOutput -- échappé dans la fonction.
@@ -578,7 +578,7 @@ add_action( 'admin_post_briise_page_merci', function () {
 	}
 	check_admin_referer( 'briise_page_merci' );
 	briise_page_merci_regler( (int) ( $_POST['page_merci'] ?? 0 ) );
-	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=fonctions&merci=1#br-formulaires' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=briise-entreprise&onglet=formulaires&merci=1#br-formulaires' ) );
 	exit;
 } );
 

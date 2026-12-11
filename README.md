@@ -233,15 +233,18 @@ Règles :
 
 ## Mon entreprise
 
-Menu « Mon entreprise » de l'administration, juste sous le tableau de bord.
+Menu « Mon entreprise » de l'administration, juste sous le tableau de bord. Un menu à gauche : les rubriques du client d'abord, puis, sous « Pour l'agence », Fonctions, Démarrage, Contrôle et Fin de collaboration.
 
-| Onglet | Qui | Contenu |
+| Rubrique | Qui | Contenu |
 | --- | --- | --- |
-| Horaires et annonces | Éditeur et administrateur | Horaires par jour, fermetures exceptionnelles, bandeau d'information |
-| Entreprise | Administrateur | Nom, slogan, logo (et logo pour fond foncé), type d'activité, coordonnées, GPS, zone, action principale, personne, réseaux |
+| Accueil | Éditeur et administrateur | État du site en pourcentage et liste de ce qui reste à faire (chaque point ouvre le bon réglage ; « Voir le détail » liste les photos attendues et les textes entre crochets, page par page). Filtre `briise_points_accueil` |
+| Horaires et annonces | Éditeur et administrateur | Horaires par jour, fermetures exceptionnelles, bandeau d'information avec aperçu ordinateur et téléphone |
+| Entreprise | Administrateur | Nom, slogan, logo (et logo pour fond foncé), pictogramme, type d'activité, coordonnées, GPS, zone, action principale, personne, réseaux |
 | Mentions légales | Administrateur | Éditeur, hébergeur, profession réglementée, médiateur, réalisation |
-| Fonctions | Administrateur | Fonctions activables, Bing Webmaster Tools, Search Console, Matomo |
-| Démarrage | Administrateur | Import d'un fichier de site, site de base |
+| Formulaires | Administrateur | Choix du formulaire avec aperçu des champs, création, adresses qui reçoivent les demandes, page de remerciement |
+| Apparence | Administrateur | Barre du haut, bas de page, liens, cartes, personnalité, avec l'aperçu du vrai site (ordinateur ou téléphone) ; rien ne change pour les visiteurs avant « Enregistrer » |
+| Fonctions | Administrateur | Fonctions activables (dont le blog : la page des articles, « Actualités » par défaut, est créée ou renommée à l'enregistrement), crédit de l'agence en texte ou en logo, Bing, Search Console, Matomo |
+| Démarrage | Administrateur | Import d'un fichier de site, site de base, placer les photos |
 | Contrôle | Administrateur | Contrôle du maillage interne (voir plus bas) |
 
 Tout alimente automatiquement l'en-tête, le pied de page, le bouton fixe mobile et les données structurées.
@@ -261,6 +264,7 @@ Codes courts, à placer dans un bloc « Code court » :
 | `[briise_contact_rapide]` | Boutons « Appeler » et « Écrire un e-mail » |
 | `[briise_telephone]` | Le numéro de téléphone, cliquable |
 | `[briise_pages_liees]` | Sur une page qui a des sous-pages : ses sous-pages. Sur une sous-page : les pages sœurs (les autres services). `parent="slug"` : les sous-pages d'une page donnée |
+| `[briise_carte_dessin]` | Fournisseurs sur une carte. Avec `lieux="Entreprise;lat;lon\|Fournisseur;lat;lon"`, Briise Socle fabrique un vrai plan OpenStreetMap à l'enregistrement de la page (une fois, servi depuis le site) ; `km="15"` ajoute un cercle. Sans coordonnées, le schéma dessiné |
 | `[briise_info champ="telephone"]` | Une information seule : `name`, `telephone`, `email`, `adresse`, `city`… |
 
 ## Maillage interne

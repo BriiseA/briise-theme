@@ -11,9 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function briise_onglets() {
 	$onglets = array(
+		'accueil'  => array( 'Accueil', 'edit_others_pages', '', 'briise_onglet_accueil' ),
 		'annonces' => array( 'Horaires et annonces', 'edit_others_pages', 'briise_annonces' ),
 		'identite' => array( 'Entreprise', 'manage_options', 'briise_entreprise' ),
 		'legal'    => array( 'Mentions légales', 'manage_options', 'briise_legal' ),
+		'formulaires' => array( 'Formulaires', 'manage_options', '', 'briise_onglet_formulaires' ),
 		'fonctions' => array( 'Fonctions', 'manage_options', 'briise_fonctions' ),
 		'controle'  => array( 'Contrôle', 'manage_options', '' ),
 		'depart'    => array( 'Fin de collaboration', 'manage_options', '' ),
@@ -38,52 +40,21 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 		return;
 	}
 	wp_enqueue_media();
-	wp_add_inline_script( 'media-editor', "
-		document.addEventListener( 'click', function ( e ) {
-			var choisir = e.target.closest( '.br-media-choisir' ), retirer = e.target.closest( '.br-media-retirer' );
-			if ( ! choisir && ! retirer ) { return; }
-			e.preventDefault();
-			var bloc = ( choisir || retirer ).closest( '.br-media' );
-			var champ = bloc.querySelector( 'input[type=hidden]' ), apercu = bloc.querySelector( '.br-media-apercu' );
-			if ( retirer ) { champ.value = '0'; apercu.innerHTML = ''; bloc.classList.remove( 'br-media-rempli' ); return; }
-			var cadre = wp.media( { title: 'Choisir le logo', button: { text: 'Utiliser ce logo' }, library: { type: 'image' }, multiple: false } );
-			cadre.on( 'select', function () {
-				var img = cadre.state().get( 'selection' ).first().toJSON();
-				champ.value = img.id;
-				apercu.innerHTML = '<img src=\"' + ( img.sizes && img.sizes.medium ? img.sizes.medium.url : img.url ) + '\" alt=\"\">';
-				bloc.classList.add( 'br-media-rempli' );
-			} );
-			cadre.open();
-		} );
-	" );
-	wp_add_inline_style( 'common', '
-		.br-admin .form-table th { width: 220px; }
-		.br-admin .description { max-width: 46em; }
-		.br-admin h2.title { margin-top: 2.2em; padding-top: 1.2em; border-top: 1px solid #dcdcde; }
-		.br-admin h2.title:first-of-type { border-top: 0; padding-top: 0; margin-top: 1em; }
-.br-media-apercu img { max-height: 70px; max-width: 260px; display: block; margin: 0 0 8px; padding: 8px; background: #fff; border: 1px solid #dcdcde; }
-		.br-media-apercu.br-fonce img { background: #1d2327; }
-		.br-media .br-media-retirer { display: none; margin-left: 6px; }
-		.br-media.br-media-rempli .br-media-retirer { display: inline-block; }
-				.br-jours td, .br-jours th { padding: 6px 10px 6px 0; vertical-align: middle; }
-		.br-jours input[type=time] { width: 9em; }
-		.br-jours th { text-align: left; white-space: nowrap; }
-		.br-jours .br-ferme-txt { color: #646970; }
-		.br-a-faire { background: #fff; border-left: 4px solid #dba617; padding: 10px 14px; margin: 16px 0; max-width: 46em; }
-		.br-a-faire.br-ok { border-left-color: #00a32a; }
-		.br-a-faire ul { margin: 6px 0 0 18px; list-style: disc; }
-		.br-fonction { margin: 0 0 14px; }
-		.br-fonction .description { margin: 2px 0 0 24px; }
-		.br-kits { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 980px; margin: 16px 0; }
-		.br-kit { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 16px; cursor: pointer; }
-		.br-kit:hover, .br-kit:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; color: inherit; }
-		.br-admin h3 { margin-top: 2em; }
-		.br-kit strong { font-size: 15px; }
-		.br-kit-pages { color: #1d2327; }
-		.br-kit-question { font-style: italic; color: #50575e; }
-		.br-kit-cta { color: #50575e; font-style: italic; }
-	' );
+	wp_enqueue_style( 'briise-admin', BRIISE_SOCLE_URL . 'assets/admin.css', array(), BRIISE_SOCLE_VERSION );
+	wp_enqueue_script( 'briise-admin', BRIISE_SOCLE_URL . 'assets/admin.js', array( 'media-editor' ), BRIISE_SOCLE_VERSION, true );
 } );
+
+/**
+ * Rubriques réservées à l'agence : rangées sous « Pour l'agence » dans le menu de Mon entreprise,
+ * pour que le client ne s'y perde pas.
+ */
+function briise_onglets_agence() {
+	return apply_filters( 'briise_onglets_agence', array( 'demarrage', 'fonctions', 'controle', 'depart' ) );
+}
+
+function briise_onglet_url( $cle, $ancre = '' ) {
+	return admin_url( 'admin.php?page=briise-entreprise&onglet=' . $cle ) . ( $ancre ? '#' . $ancre : '' );
+}
 
 /* ----- Petits assistants d'affichage ----------------------------------------- */
 
@@ -148,35 +119,310 @@ function briise_page_reglages() {
 	if ( ! $onglets ) {
 		wp_die( 'Accès refusé.' );
 	}
-	$actif = isset( $_GET['onglet'] ) ? sanitize_key( $_GET['onglet'] ) : 'annonces'; // phpcs:ignore WordPress.Security.NonceVerification
+	$actif = isset( $_GET['onglet'] ) ? sanitize_key( $_GET['onglet'] ) : 'accueil'; // phpcs:ignore WordPress.Security.NonceVerification
 	if ( ! isset( $onglets[ $actif ] ) ) {
 		$actif = array_key_first( $onglets );
 	}
 	$option = $onglets[ $actif ][2];
+	$agence = briise_onglets_agence();
+	$e      = briise_entreprise();
+	$nom    = $e['name'] ? $e['name'] : get_bloginfo( 'name' );
+	$lien   = function ( $cle, $o ) use ( $actif ) {
+		printf(
+			'<a href="%s" class="br-side-lien%s"%s>%s</a>',
+			esc_url( briise_onglet_url( $cle ) ),
+			$cle === $actif ? ' is-actif' : '',
+			$cle === $actif ? ' aria-current="page"' : '',
+			esc_html( $o[0] )
+		);
+	};
 	?>
-	<div class="wrap br-admin">
-		<h1>Mon entreprise</h1>
-		<?php settings_errors(); ?>
-		<?php if ( count( $onglets ) > 1 ) : ?>
-			<nav class="nav-tab-wrapper" aria-label="Rubriques">
-				<?php foreach ( $onglets as $cle => $o ) : ?>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=briise-entreprise&onglet=' . $cle ) ); ?>" class="nav-tab<?php echo $cle === $actif ? ' nav-tab-active' : ''; ?>"<?php echo $cle === $actif ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $o[0] ); ?></a>
-				<?php endforeach; ?>
-			</nav>
-		<?php endif; ?>
-		<?php $rappel = $onglets[ $actif ][3] ?? 'briise_onglet_' . $actif; ?>
-		<?php if ( '' === $option ) : ?>
-			<?php call_user_func( $rappel ); ?>
-		<?php else : ?>
-		<form method="post" action="options.php">
+	<div class="wrap br-admin br-shell">
+		<nav class="br-side" aria-label="Rubriques de Mon entreprise">
+			<div class="br-side-tete">
+				<span class="br-side-pastille" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $nom, 0, 1 ) ) ); ?></span>
+				<span><strong>Mon entreprise</strong><span class="br-side-nom"><?php echo esc_html( $nom ); ?></span></span>
+			</div>
 			<?php
-			settings_fields( $option );
-			call_user_func( $rappel, $option, briise_reglage( $option ) );
-			submit_button( 'Enregistrer' );
+			foreach ( $onglets as $cle => $o ) {
+				if ( ! in_array( $cle, $agence, true ) ) {
+					$lien( $cle, $o );
+				}
+			}
+			$pour_agence = array_intersect_key( $onglets, array_flip( $agence ) );
+			if ( $pour_agence ) {
+				echo '<p class="br-side-groupe">Pour l’agence</p>';
+				foreach ( $pour_agence as $cle => $o ) {
+					$lien( $cle, $o );
+				}
+			}
 			?>
-		</form>
-		<?php endif; ?>
-		<?php do_action( 'briise_onglet_apres', $actif ); // Réglages qui ont leurs propres boutons (formulaires…). ?>
+			<a class="br-side-site" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener">Voir le site<span class="screen-reader-text"> (nouvel onglet)</span></a>
+		</nav>
+		<div class="br-main">
+			<?php if ( 'accueil' !== $actif ) : ?>
+				<h1 class="br-titre"><?php echo esc_html( $onglets[ $actif ][0] ); ?></h1>
+			<?php else : ?>
+				<h1 class="screen-reader-text">Mon entreprise</h1>
+			<?php endif; ?>
+			<?php settings_errors(); ?>
+			<?php $rappel = $onglets[ $actif ][3] ?? 'briise_onglet_' . $actif; ?>
+			<?php if ( '' === $option ) : ?>
+				<?php $propre = in_array( $actif, apply_filters( 'briise_onglets_mise_en_page', array( 'accueil', 'formulaires', 'apparence' ) ), true ); ?>
+				<?php echo $propre ? '' : '<div class="br-carte br-contenu">'; ?>
+				<?php call_user_func( $rappel ); ?>
+				<?php echo $propre ? '' : '</div>'; ?>
+			<?php else : ?>
+			<form method="post" action="options.php" class="br-form">
+				<?php
+				settings_fields( $option );
+				call_user_func( $rappel, $option, briise_reglage( $option ) );
+				?>
+				<div class="br-barre-enregistrer">
+					<span class="br-barre-etat" role="status"></span>
+					<?php submit_button( 'Enregistrer', 'primary', 'submit', false ); ?>
+				</div>
+			</form>
+			<?php endif; ?>
+			<?php do_action( 'briise_onglet_apres', $actif ); // Réglages qui ont leurs propres boutons (formulaires…). ?>
+		</div>
+	</div>
+	<?php
+}
+
+/* ----- Accueil : où en est le site ---------------------------------------------- */
+
+/**
+ * Ce qui reste à faire avant (ou après) la mise en ligne. Chaque point vient d'un vrai contrôle :
+ * rien n'est supposé. Retourne une liste de [ fait (bool), titre, aide, onglet, ancre ].
+ * Filtre `briise_points_accueil` pour en ajouter.
+ */
+function briise_points_accueil() {
+	$e      = briise_entreprise();
+	$r      = briise_reglage( 'briise_entreprise' );
+	$l      = briise_reglage( 'briise_legal' );
+	$points = array(
+		array( briise_horaires_renseignes(), 'Ajouter les horaires d’ouverture', 'Ils s’affichent sur le site et sont transmis à Google.', 'annonces', '' ),
+		array( '' !== (string) $e['telephone'] || '' !== (string) $e['email'], 'Indiquer un téléphone ou un e-mail', 'Pour que les visiteurs puissent vous joindre.', 'identite', '' ),
+		array( ! empty( $e['street'] ) && ! empty( $e['city'] ), 'Compléter l’adresse', 'Elle sert au plan, à l’itinéraire et au référencement local.', 'identite', '' ),
+		array( ! empty( $e['description'] ), 'Décrire l’activité en une phrase', 'Elle apparaît sous le nom dans Google.', 'identite', '' ),
+		array( (bool) get_theme_mod( 'custom_logo' ), 'Déposer le logo', 'Il s’affiche en haut de toutes les pages.', 'identite', '' ),
+		array( ! empty( $l['siren'] ) && ! empty( $l['hebergeur_nom'] ), 'Compléter les mentions légales', 'Numéro SIREN et hébergeur : obligatoires.', 'legal', '' ),
+		array( ! empty( $r['google'] ), 'Relier la fiche Google', 'Le lien de votre fiche sert aux avis et à l’itinéraire.', 'identite', '' ),
+	);
+	if ( function_exists( 'briise_fluentforms_actif' ) && briise_fluentforms_actif() ) {
+		$un = false;
+		foreach ( array_keys( briise_formulaires_types() ) as $t ) {
+			$un = $un || briise_formulaire_id( $t );
+		}
+		$points[] = array( $un, 'Créer le formulaire de demande', 'Sans lui, la page d’action n’affiche que le téléphone et l’e-mail.', 'formulaires', '' );
+	}
+	// Photos d'exemple et repères à compléter encore présents dans les pages : on dit lesquels, et où.
+	$photos  = array();
+	$reperes = array();
+	foreach ( get_posts( array( 'post_type' => array( 'page', 'briise_realisation' ), 'post_status' => array( 'publish', 'draft' ), 'numberposts' => 300 ) ) as $p ) {
+		$lien = get_edit_post_link( $p->ID, 'raw' );
+		if ( preg_match_all( '#/assets/images/sections/[^"\'\s)]*?photo=([a-z0-9-]+)#', $p->post_content, $m ) ) {
+			foreach ( array_unique( $m[1] ) as $nom ) {
+				$photos[] = array( $nom . '.jpg', $p->post_title, $lien );
+			}
+		} elseif ( false !== strpos( $p->post_content, '/assets/images/sections/' ) ) {
+			$photos[] = array( 'une image d’exemple', $p->post_title, $lien );
+		}
+		if ( preg_match_all( '/\[[^\]\n]{0,60}(?:compléter|confirmer|remplacer)[^\]\n]{0,60}\]/u', wp_strip_all_tags( $p->post_content ), $m ) ) {
+			foreach ( array_unique( $m[0] ) as $txt ) {
+				$reperes[] = array( $txt, $p->post_title, $lien );
+			}
+		}
+	}
+	$n = count( $photos );
+	$points[] = array( 0 === $n, $n ? sprintf( 'Remplacer %d photo%s d’exemple', $n, $n > 1 ? 's' : '' ) : 'Remplacer les photos d’exemple', 'Déposez chaque photo dans Médias sous le nom indiqué, puis cliquez sur « Placer les photos ».', 'demarrage', 'br-photos', $photos );
+	$n = count( $reperes );
+	$points[] = array( 0 === $n, $n ? sprintf( 'Compléter %d information%s entre crochets', $n, $n > 1 ? 's' : '' ) : 'Compléter les informations entre crochets', 'Elles restent visibles sur le site tant qu’elles ne sont pas remplacées.', '', '', $reperes );
+	if ( briise_fonction( 'blog' ) ) {
+		$n        = (int) wp_count_posts( 'post' )->publish;
+		$points[] = array( $n > 0, 'Écrire le premier article', 'La page « ' . ( get_the_title( (int) get_option( 'page_for_posts' ) ) ?: 'Actualités' ) . ' » reste vide tant qu’aucun article n’est publié.', '', '', array(), admin_url( 'post-new.php' ) );
+	}
+	return apply_filters( 'briise_points_accueil', $points );
+}
+
+function briise_onglet_accueil() {
+	$points = briise_points_accueil();
+	$faits  = count( array_filter( array_column( $points, 0 ) ) );
+	$total  = max( 1, count( $points ) );
+	$pct    = (int) round( 100 * $faits / $total );
+	$reste  = $total - $faits;
+	$a      = briise_reglage( 'briise_annonces' );
+	$jour   = (int) wp_date( 'N' );
+	$plages = array();
+	if ( ! empty( $a['jours'][ $jour ]['ouvert'] ) ) {
+		foreach ( (array) $a['jours'][ $jour ]['plages'] as $pl ) {
+			if ( ! empty( $pl[0] ) && ! empty( $pl[1] ) ) {
+				$h        = function ( $t ) {
+					return preg_replace( '/^0?(\d+):(\d\d)$/', '$1 h $2', $t ) === $t ? $t : rtrim( preg_replace( '/ h 00$/', ' h', preg_replace( '/^0?(\d+):(\d\d)$/', '$1 h $2', $t ) ) );
+				};
+				$plages[] = $h( $pl[0] ) . ' – ' . $h( $pl[1] );
+			}
+		}
+	}
+	$ferme_auj = false;
+	foreach ( briise_fermetures_a_venir() as $f ) {
+		$ferme_auj = $ferme_auj || ( $f['du'] <= briise_aujourdhui() && $f['au'] >= briise_aujourdhui() );
+	}
+	$aujourdhui = $ferme_auj ? 'Fermeture exceptionnelle' : ( $plages ? 'Ouvert, ' . implode( ' et ', $plages ) : ( briise_horaires_renseignes() ? 'Fermé' : 'Horaires non renseignés' ) );
+	$bandeau    = function_exists( 'briise_bandeau_messages' ) ? briise_bandeau_messages() : array();
+	$peut       = function ( $onglet ) {
+		$o = briise_onglets();
+		return '' === $onglet || isset( $o[ $onglet ] );
+	};
+	?>
+	<div class="br-accueil">
+		<div class="br-accueil-tete">
+			<div>
+				<h2 class="br-grand">Bonjour, voici où en est votre site</h2>
+				<p class="br-doux">Chaque point mène directement au bon réglage.</p>
+			</div>
+		</div>
+		<section class="br-carte br-etat">
+			<div class="br-anneau" role="img" aria-label="<?php echo esc_attr( $pct . ' % prêt' ); ?>" style="--br-pct:<?php echo (int) $pct; ?>"><span><?php echo (int) $pct; ?> %</span></div>
+			<div>
+				<p class="br-etat-titre"><?php echo $reste ? esc_html( sprintf( 'Encore %d chose%s à faire', $reste, $reste > 1 ? 's' : '' ) ) : 'Tout l’essentiel est en place'; ?></p>
+				<p class="br-doux"><?php echo $reste ? 'Chacune prend quelques minutes. Le site reste visible pendant que vous les faites.' : 'Pensez à tenir les horaires et les annonces à jour.'; ?></p>
+			</div>
+		</section>
+		<div class="br-colonnes">
+			<section class="br-carte br-liste-faire">
+				<h2>À faire</h2>
+				<?php foreach ( $points as $pt ) : ?>
+					<?php if ( $pt[0] ) { continue; } ?>
+					<div class="br-point">
+						<span class="br-rond" aria-hidden="true"></span>
+						<div class="br-point-texte"><strong><?php echo esc_html( $pt[1] ); ?></strong><span><?php echo esc_html( $pt[2] ); ?></span>
+							<?php if ( ! empty( $pt[5] ) ) : ?>
+								<details class="br-details"><summary>Voir le détail</summary><ul>
+									<?php foreach ( array_slice( $pt[5], 0, 40 ) as $d ) : ?>
+										<li><strong><?php echo esc_html( $d[0] ); ?></strong> · <?php echo $d[2] ? '<a href="' . esc_url( $d[2] ) . '">' . esc_html( $d[1] ) . '</a>' : esc_html( $d[1] ); ?></li>
+									<?php endforeach; ?>
+								</ul></details>
+							<?php endif; ?>
+						</div>
+						<?php if ( ! empty( $pt[6] ) ) : ?>
+							<a class="button" href="<?php echo esc_url( $pt[6] ); ?>">Faire maintenant<span class="screen-reader-text"> : <?php echo esc_html( $pt[1] ); ?></span></a>
+						<?php elseif ( $pt[3] && $peut( $pt[3] ) ) : ?>
+							<a class="button" href="<?php echo esc_url( briise_onglet_url( $pt[3], $pt[4] ) ); ?>">Faire maintenant<span class="screen-reader-text"> : <?php echo esc_html( $pt[1] ); ?></span></a>
+						<?php elseif ( ! $pt[3] ) : ?>
+							<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>">Voir les pages</a>
+						<?php endif; ?>
+					</div>
+				<?php endforeach; ?>
+				<?php $fait = array_filter( $points, function ( $pt ) { return $pt[0]; } ); ?>
+				<?php if ( $fait ) : ?>
+					<div class="br-point br-point--fait">
+						<span class="br-rond" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+						<div class="br-point-texte"><span>Fait : <?php echo esc_html( implode( ', ', array_map( function ( $pt ) { return preg_replace( '/^(Ajouter|Indiquer|Compléter|Décrire|Déposer|Relier|Créer|Remplacer) (les |l’|le |la |un |une )?/u', '', $pt[1] ); }, $fait ) ) ); ?></span></div>
+					</div>
+				<?php endif; ?>
+			</section>
+			<div class="br-pile">
+				<section class="br-carte">
+					<h2>En ce moment sur le site</h2>
+					<div class="br-ligne"><span>Aujourd’hui</span><strong><?php echo esc_html( $aujourdhui ); ?></strong></div>
+					<div class="br-ligne"><span>Bandeau en haut du site</span><strong><?php echo $bandeau ? esc_html( wp_html_excerpt( $bandeau[0]['texte'], 60, '…' ) ) : 'Aucun'; ?></strong></div>
+					<a class="br-lien-fort" href="<?php echo esc_url( briise_onglet_url( 'annonces' ) ); ?>">Annoncer une fermeture ou une nouveauté</a>
+				</section>
+				<section class="br-carte">
+					<h2>Modifier</h2>
+					<div class="br-raccourcis">
+						<?php
+						foreach ( array( 'annonces' => 'Horaires et annonces', 'identite' => 'Coordonnées et logo', 'apparence' => 'Apparence', 'formulaires' => 'Formulaires' ) as $cle => $txt ) {
+							if ( $peut( $cle ) ) {
+								echo '<a href="' . esc_url( briise_onglet_url( $cle ) ) . '">' . esc_html( $txt ) . '</a>';
+							}
+						}
+						?>
+						<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>">Les pages</a>
+						<a href="<?php echo esc_url( admin_url( 'upload.php' ) ); ?>">Les photos</a>
+					</div>
+				</section>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+/* ----- Formulaires : choix et aperçu ----------------------------------------------- */
+
+/**
+ * Champs que le visiteur remplit, par formulaire (repris de briise_formulaire_definition()).
+ * [ libellé, hauteur : 'l' ligne, 'z' zone de texte, 'c' liste ]
+ */
+function briise_formulaire_apercu_champs( $type ) {
+	$lieux = function_exists( 'briise_reservation_lieux' ) ? briise_reservation_lieux() : array();
+	$c     = array(
+		'devis'       => array( array( 'Votre nom', 'l' ), array( 'Téléphone', 'l' ), array( 'E-mail (facultatif)', 'l' ), array( 'Commune', 'l' ), array( 'Votre projet', 'c' ), array( 'Votre projet en quelques mots', 'z' ) ),
+		'contact'     => array( array( 'Votre nom', 'l' ), array( 'Téléphone', 'l' ), array( 'E-mail (facultatif)', 'l' ), array( 'Votre message', 'z' ) ),
+		'rappel'      => array( array( 'Votre projet', 'c' ), array( 'Commune', 'l' ), array( 'Votre nom', 'l' ), array( 'Téléphone', 'l' ) ),
+		'reservation' => array_merge( array( array( 'Prestation', 'c' ) ), $lieux ? array( array( 'Lieu', 'c' ) ) : array(), array( array( 'Date souhaitée', 'l' ), array( 'Votre nom', 'l' ), array( 'Téléphone', 'l' ), array( 'E-mail', 'l' ), array( 'Un mot pour préparer (facultatif)', 'z' ) ) ),
+	);
+	return $c[ $type ] ?? array();
+}
+
+function briise_onglet_formulaires() {
+	if ( ! function_exists( 'briise_formulaires_types' ) ) {
+		return;
+	}
+	$types = briise_formulaires_types();
+	$pour  = array(
+		'devis'       => 'Pour un artisan ou un prestataire : le visiteur décrit son projet.',
+		'contact'     => 'Pour une simple question.',
+		'rappel'      => 'Quatre champs, pour une demande express et les pages de publicité.',
+		'reservation' => 'Pour un restaurant, un lieu, un métier sur rendez-vous : la date et la prestation.',
+	);
+	$apres = array(
+		'devis'       => 'Vous recevez un e-mail avec la demande ; le visiteur reçoit une confirmation et peut y répondre avec ses photos.',
+		'contact'     => 'Vous recevez le message par e-mail ; « Répondre » écrit directement au visiteur.',
+		'rappel'      => 'Vous recevez le nom et le téléphone à rappeler.',
+		'reservation' => 'Vous recevez la date et la prestation demandées ; le visiteur sait que rien n’est confirmé avant votre réponse.',
+	);
+	$premier = array_key_first( $types );
+	foreach ( array_keys( $types ) as $t ) {
+		if ( briise_formulaire_id( $t ) ) {
+			$premier = $t;
+			break;
+		}
+	}
+	?>
+	<p class="br-doux br-intro">Choisissez un formulaire : l’aperçu montre exactement ce que remplira le visiteur.</p>
+	<div class="br-colonnes br-colonnes--apercu" data-br-formulaires>
+		<div class="br-carte">
+			<h2>Les formulaires</h2>
+			<div class="br-choix-liste" role="radiogroup" aria-label="Formulaire à afficher">
+				<?php foreach ( $types as $t => $nom ) : ?>
+					<?php $id = briise_formulaire_id( $t ); ?>
+					<button type="button" class="br-choix" role="radio" aria-checked="<?php echo $t === $premier ? 'true' : 'false'; ?>" data-type="<?php echo esc_attr( $t ); ?>">
+						<strong><?php echo esc_html( $nom ); ?></strong>
+						<span><?php echo esc_html( $pour[ $t ] ?? '' ); ?></span>
+						<em class="br-etiquette<?php echo $id ? ' is-ok' : ''; ?>"><?php echo $id ? 'En place' : 'Pas encore créé'; ?></em>
+					</button>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<section class="br-carte br-apercu-cadre" aria-label="Aperçu du formulaire">
+			<?php foreach ( $types as $t => $nom ) : ?>
+				<div class="br-apercu-form" data-type="<?php echo esc_attr( $t ); ?>"<?php echo $t === $premier ? '' : ' hidden'; ?>>
+					<p class="br-apercu-legende">Ce que voit le visiteur</p>
+					<div class="br-faux-site">
+						<div class="br-faux-form">
+							<?php foreach ( briise_formulaire_apercu_champs( $t ) as $c ) : ?>
+								<div class="br-faux-champ br-faux-champ--<?php echo esc_attr( $c[1] ); ?>"><span><?php echo esc_html( $c[0] ); ?></span><i></i></div>
+							<?php endforeach; ?>
+							<span class="br-faux-bouton"><?php echo esc_html( briise_formulaire_mots( $t )['bouton'] ?? 'Envoyer' ); ?></span>
+						</div>
+					</div>
+					<p class="br-doux"><?php echo esc_html( $apres[ $t ] ?? '' ); ?></p>
+				</div>
+			<?php endforeach; ?>
+		</section>
 	</div>
 	<?php
 }
@@ -235,6 +481,22 @@ function briise_onglet_annonces( $o, $v ) {
 			briise_ligne( 'Dernier jour d’affichage', '<input type="date" id="br-bandeau-fin" name="' . briise_nom( $o, 'bandeau_fin' ) . '" value="' . esc_attr( $v['bandeau_fin'] ) . '">', 'Facultatif. Le bandeau disparaît tout seul le lendemain.', 'br-bandeau-fin' );
 			?>
 		</table>
+		<?php
+		$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
+		$couleur = '#1d2327';
+		foreach ( (array) $palette as $c ) {
+			if ( in_array( $c['slug'] ?? '', array( 'accent', 'secondaire' ), true ) ) {
+				$couleur = $c['color'];
+				break;
+			}
+		}
+		?>
+		<div class="br-apercu-bandeau" data-br-bandeau style="--br-bandeau:<?php echo esc_attr( $couleur ); ?>">
+			<p class="br-apercu-legende">Aperçu <span class="br-compteur" data-br-compteur></span></p>
+			<div class="br-ab-ordi"><div class="br-ab-barre"><strong data-br-ab-texte></strong> <u data-br-ab-lien></u></div><div class="br-ab-entete"><span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span><i></i><i></i><i></i></div></div>
+			<div class="br-ab-tel"><div class="br-ab-barre"><span data-br-ab-texte></span> <u data-br-ab-lien></u></div><div class="br-ab-entete"><span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span></div></div>
+			<p class="br-doux br-ab-conseil" data-br-ab-conseil></p>
+		</div>
 
 	<?php endif; ?>
 
@@ -522,8 +784,13 @@ function briise_onglet_fonctions( $o, $v ) {
 			$champ .= '<option value="' . esc_attr( $nom ) . '"' . selected( $v['realisations_nom'], $nom, false ) . '>' . esc_html( $nom ) . '</option>';
 		}
 		$champ .= '</select>';
+		briise_ligne( 'Nom de la page des articles', '<input type="text" class="regular-text" id="br-blog-nom" name="' . briise_nom( $o, 'blog_nom' ) . '" value="' . esc_attr( $v['blog_nom'] ?? 'Actualités' ) . '">', 'Avec le blog activé : « Actualités », « Conseils », « Le journal »… La page est créée ou renommée à l’enregistrement. Le lien dans le menu reste à ajouter si vous le voulez.', 'br-blog-nom' );
 		briise_ligne( 'Nom des réalisations', $champ, 'Menu de l’administration et adresse des fiches (ex. : /portfolio/mariage-a-fontainebleau/). « Portfolio » convient aux photographes et créatifs, « Chantiers » aux artisans du bâtiment.', 'br-realisations-nom' );
 		briise_ligne( 'Texte du crédit', '<input type="text" class="regular-text" id="br-credit-texte" name="' . briise_nom( $o, 'credit_texte' ) . '" value="' . esc_attr( $v['credit_texte'] ?? 'Site réalisé par' ) . '">', 'Suivi du lien « Briise ». Exemples : « Site réalisé par », « Site créé par ». Le lien porte toujours le nom de l’agence, jamais des mots-clés.', 'br-credit-texte' );
+		$forme = '<fieldset><label><input type="radio" name="' . briise_nom( $o, 'credit_forme' ) . '" value="texte"' . checked( $v['credit_forme'] ?? 'texte', 'texte', false ) . '> En texte : « Site réalisé par Briise »</label><br>'
+			. '<label><input type="radio" name="' . briise_nom( $o, 'credit_forme' ) . '" value="logo"' . checked( $v['credit_forme'] ?? 'texte', 'logo', false ) . '> Avec le logo de l’agence à la place du mot « Briise »</label></fieldset>';
+		briise_ligne( 'Forme du crédit', $forme, 'Le logo reste un lien vers le site de l’agence. Sans logo choisi ci-dessous, le texte s’affiche.' );
+		briise_media( $o, 'credit_logo', (int) ( $v['credit_logo'] ?? 0 ), 'Logo de l’agence', 'Une version d’une seule couleur, qui reste lisible en petit (22 px de haut) sur le fond du pied de page de ce site.' );
 		?>
 	</table>
 	<?php if ( function_exists( 'briise_seo_plugin_active' ) && briise_seo_plugin_active() ) : ?>

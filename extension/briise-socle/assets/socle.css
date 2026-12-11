@@ -9,7 +9,9 @@
 .br-bandeau a { color: inherit; text-decoration: underline; }
 .br-bandeau-fermer { background: none; border: 0; color: inherit; font-size: 1.4em; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer; }
 
-.br-horaires { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1.25rem; margin: 0; }
+.br-horaires { display: grid; gap: .35rem; margin: 0; }
+/* Une ligne par groupe de jours : le jour à gauche, les heures à droite (elles passent dessous si la colonne est étroite). */
+.br-horaires-ligne { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
 .br-horaires dt { font-weight: 600; }
 .br-horaires dd { margin: 0; }
 .br-horaires-note, .br-muted { opacity: .8; }
@@ -134,3 +136,4 @@ a.br-carte-col:hover .br-carte-valeur, a.br-carte-col:focus .br-carte-valeur { t
 .br-etapes-nav, .br-form-etapes--actif .ff_submit_btn_wrapper { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
 .br-etapes-nav .br-etapes-suiv, .br-form-etapes--actif .ff-btn-submit { margin-left: auto; }
 .br-etapes-prec { background: none; border: 0; min-height: 44px; font: inherit; text-decoration: underline; cursor: pointer; color: inherit; }
+.br-credit--logo img { height: 22px; width: auto; vertical-align: middle; display: inline-block; }

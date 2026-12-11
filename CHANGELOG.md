@@ -1,5 +1,20 @@
 # Historique des versions
 
+## 1.23.0
+
+- **Mon entreprise, nouvelle présentation.** Un menu à gauche remplace les onglets. Les rubriques du client d'abord ; « Fonctions », « Démarrage », « Contrôle » et « Fin de collaboration » sont rangées sous « Pour l'agence ».
+- **Accueil « où en est votre site ».** La page s'ouvre sur l'état du site : un pourcentage, la liste de ce qui reste à faire (horaires, coordonnées, logo, mentions légales, fiche Google, formulaire, photos d'exemple, informations entre crochets), chacune avec un bouton qui mène au bon réglage. À droite : l'état du jour (ouvert, fermé) et le bandeau en cours. Filtre `briise_points_accueil` pour ajouter un point.
+- **Apparence avec aperçu du vrai site.** Chaque choix (barre du haut, bas de page, liens, cartes…) recharge l'accueil dans un cadre, sur ordinateur ou sur téléphone, sans rien changer pour les visiteurs tant qu'on n'a pas enregistré. Le cadre descend tout seul au bas de page ou aux liens quand c'est eux qu'on change.
+- **Formulaires : une rubrique à part, avec aperçu.** On choisit devis, contact, réservation ou rappel et on voit les champs que remplira le visiteur, avec ce que reçoivent l'entreprise et le visiteur.
+- **Bandeau d'information avec aperçu.** Le texte s'affiche tel qu'il apparaîtra sur ordinateur et sur téléphone, avec un compteur (90 caractères conseillés).
+- **Correction : horaires du pied de page mélangés.** Les jours et les heures se plaçaient sur deux colonnes qui ne correspondaient plus aux lignes (« Fermé Mardi – samedi »). Chaque groupe de jours tient maintenant sur sa ligne.
+- **Accueil : le détail de ce qui reste.** « Remplacer 3 photos d'exemple » et « Compléter 11 informations entre crochets » s'ouvrent sur la liste : le nom de chaque photo attendue, chaque texte entre crochets, et la page où il se trouve (lien direct vers l'éditeur).
+- **Menu plein écran : trois traits et une croix.** Le bouton « Menu » devient l'icône à trois traits, et « Close » une croix ronde.
+- **Crédit de l'agence en logo.** Mon entreprise > Fonctions : « Forme du crédit », en texte ou avec le logo de l'agence (lien vers le site de l'agence, texte alternatif « Briise »).
+- **Producteurs sur un vrai plan.** La section « Fournisseurs sur une carte » accepte les coordonnées de l'entreprise et de chaque fournisseur : Briise Socle fabrique alors un vrai plan OpenStreetMap à l'enregistrement de la page (une seule fois, servi depuis le site : pas de cookie, rien d'extérieur pour le visiteur), pose les numéros au bon endroit et calcule les distances. Sans coordonnées ou sans le socle, le schéma dessiné reste.
+- **Blog : la page des articles est créée.** Activer « Blog » dans Fonctions crée la page « Actualités » (nom réglable, renommée à l'enregistrement), la déclare comme page des articles, ferme les commentaires par défaut, et ajoute « Écrire le premier article » à l'Accueil de Mon entreprise. Le lien dans le menu reste au choix.
+- **Barre « Enregistrer » toujours visible**, qui prévient quand des changements ne sont pas enregistrés.
+
 ## 1.22.0
 
 - **En-têtes « Transparent sur la photo » et « Verre dépoli »** : la barre se pose directement sur la grande image d'ouverture (bannière, diaporama, vidéo, photo unique). Pleine au défilement, classique ailleurs et sur téléphone.

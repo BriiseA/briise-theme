@@ -467,16 +467,30 @@ body.br-sur-photo .br-smart-header.br-scrolled .br-header--bandeau { background:
    et tombait à zéro (un mot par ligne) : on lui donne une largeur de départ. */
 .br-capitales--oui .is-layout-flex > :is(h1, h2) { flex: 1 1 min(100%, 22rem); }
 
-/* ----- En-tête « Menu plein écran » : le bouton « Menu » remplace la liste, même sur ordinateur. ----- */
+/* ----- En-tête « Menu plein écran » : un bouton à trois traits remplace la liste, même sur ordinateur ;
+   une croix le referme. ----- */
 .br-header--menu-plein .wp-block-navigation__responsive-container-open {
 	display: inline-flex !important;
 	align-items: center;
-	min-height: 44px;
-	padding: 0 1.1rem;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
 	border: 1px solid currentColor;
 	border-radius: var(--wp--custom--rayon--bouton, 999px);
-	font-weight: 600;
-	text-transform: none;
+}
+.br-header--menu-plein .wp-block-navigation__responsive-container-open svg,
+.br-header--menu-plein .wp-block-navigation__responsive-container-close svg { width: 28px; height: 28px; }
+.br-header--menu-plein .wp-block-navigation__responsive-container-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	top: clamp(1.25rem, 4vw, 2.5rem) !important;
+	right: clamp(1.25rem, 4vw, 2.5rem) !important;
 }
 .br-header--menu-plein .wp-block-navigation__responsive-container.is-menu-open {
 	background: var(--wp--preset--color--sombre) !important;

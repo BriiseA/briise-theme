@@ -124,9 +124,37 @@ add_shortcode( 'briise_logo_ouverture', function () {
  * Carte dessinée des fournisseurs (section « Fournisseurs sur une carte »). Rien d'externe : un dessin
  * en SVG, un cercle de distance, un repère numéroté par fournisseur placé en pourcentage (x,y) sur la carte.
  * Exemple : [briise_carte_dessin centre="Mon nom" rayon="À moins de 40 km" riviere="la Loire" reperes="40,61;24,49"]
+ * Vrai plan : ajouter lieux="Mon nom;47.77;1.63|Fournisseur;47.82;1.70" (le premier est l'entreprise) et km="15" pour le cercle.
  */
 add_shortcode( 'briise_carte_dessin', function ( $atts = array() ) {
-	$a    = shortcode_atts( array( 'centre' => '', 'rayon' => '', 'riviere' => '', 'reperes' => '' ), (array) $atts );
+	$a = shortcode_atts( array( 'centre' => '', 'rayon' => '', 'riviere' => '', 'reperes' => '', 'lieux' => '', 'km' => '' ), (array) $atts );
+
+	// Vrai plan : lieux="Nom ; lat ; lon | …" (le premier est l'entreprise). Le plan est fabriqué par
+	// Briise Socle à l'enregistrement de la page, une seule fois, et servi depuis le site.
+	if ( '' !== $a['lieux'] && function_exists( 'briise_plan_lieux' ) ) {
+		$points = briise_plan_lieux_lire( $a['lieux'] );
+		$plan   = briise_plan_lieux( $points, (int) $a['km'] );
+		if ( $plan ) {
+			$c     = $points[0];
+			$noms  = implode( ', ', wp_list_pluck( array_slice( $points, 1 ), 'nom' ) );
+			$h     = '<figure class="br-carte-dessin br-carte-reelle"><div class="br-carte-plan">';
+			$h    .= '<img src="' . esc_url( $plan['url'] ) . '" width="' . (int) BRIISE_PLAN_L . '" height="' . (int) BRIISE_PLAN_H . '" loading="lazy" decoding="async" alt="' . esc_attr( sprintf( 'Plan autour de %s, avec %s.', $c['nom'], $noms ) ) . '">';
+			list( $cx, $cy ) = briise_plan_position( $plan, $c );
+			if ( (int) $a['km'] > 0 ) {
+				$mpp = 156543.03392 * cos( deg2rad( $c['lat'] ) ) / ( 2 ** (int) $plan['z'] );
+				$d   = round( 2 * (int) $a['km'] * 1000 / $mpp / BRIISE_PLAN_L * 100, 2 );
+				$h  .= '<span class="br-carte-cercle-reel" style="left:' . esc_attr( $cx ) . '%;top:' . esc_attr( $cy ) . '%;width:' . esc_attr( $d ) . '%" aria-hidden="true"></span>';
+			}
+			foreach ( array_slice( $points, 1 ) as $i => $p ) {
+				list( $x, $y ) = briise_plan_position( $plan, $p );
+				$h .= '<span class="br-pin" style="left:' . esc_attr( $x ) . '%;top:' . esc_attr( $y ) . '%" aria-hidden="true">' . (int) ( $i + 1 ) . '</span>';
+			}
+			$h .= '<span class="br-carte-centre br-carte-centre--reel" style="left:' . esc_attr( $cx ) . '%;top:' . esc_attr( $cy ) . '%" aria-hidden="true"><b>' . esc_html( $a['centre'] ? $a['centre'] : $c['nom'] ) . '</b></span>';
+			return $h . '</div><figcaption class="br-carte-credit">' . wp_kses( briise_plan_attribution(), array( 'a' => array( 'href' => array() ) ) ) . '</figcaption></figure>';
+		}
+	}
+
+	// Sinon (plan pas encore fabriqué, socle absent, ou pas de coordonnées) : le schéma dessiné.
 	$pins = '';
 	$n    = 0;
 	foreach ( array_slice( explode( ';', (string) $a['reperes'] ), 0, 12 ) as $xy ) {
@@ -137,12 +165,14 @@ add_shortcode( 'briise_carte_dessin', function ( $atts = array() ) {
 		++$n;
 		$pins .= '<span class="br-pin" style="left:' . esc_attr( max( 4, min( 96, $c[0] ) ) ) . '%;top:' . esc_attr( max( 4, min( 96, $c[1] ) ) ) . '%">' . (int) $n . '</span>';
 	}
-	$svg = '<svg class="br-carte-fond" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="br-carte-eau" d="M-10 380 C 120 330, 190 300, 290 330 S 470 400, 650 300"/><circle class="br-carte-cercle" cx="320" cy="270" r="215"/></svg>';
+	$note = ( '' !== $a['lieux'] && current_user_can( 'edit_pages' ) )
+		? '<p class="br-a-remplacer">Le vrai plan se fabrique à l’enregistrement de la page (Briise Socle, serveur de cartes joignable). Ce message n’est visible que par vous.</p>' : '';
+	$svg  = '<svg class="br-carte-fond" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path class="br-carte-eau" d="M-10 380 C 120 330, 190 300, 290 330 S 470 400, 650 300"/><circle class="br-carte-cercle" cx="320" cy="270" r="215"/></svg>';
 	return '<figure class="br-carte-dessin" role="img" aria-label="' . esc_attr( 'Carte : où se trouvent nos fournisseurs' ) . '">' . $svg
 		. ( '' !== $a['rayon'] ? '<span class="br-carte-rayon">' . esc_html( $a['rayon'] ) . '</span>' : '' )
 		. ( '' !== $a['riviere'] ? '<span class="br-carte-riviere">' . esc_html( $a['riviere'] ) . '</span>' : '' )
 		. ( '' !== $a['centre'] ? '<span class="br-carte-centre"><b>' . esc_html( $a['centre'] ) . '</b></span>' : '<span class="br-carte-centre"></span>' )
-		. $pins . '</figure>';
+		. $pins . '</figure>' . $note;
 } );
 
 /**

@@ -56,11 +56,15 @@ function briise_plan_points() {
 	return $points;
 }
 
-/** Ce dont dépend le plan : s'il change, le plan est refait. */
+/** Ce dont dépend un plan : s'il change, le plan est refait. */
+function briise_plan_empreinte_de( $points, $rayon ) {
+	$c = array_map( function ( $p ) { return round( $p['lat'], 4 ) . ',' . round( $p['lon'], 4 ); }, $points );
+	return substr( md5( implode( '|', $c ) . '#' . (int) $rayon . '#' . briise_plan_source() . '#4' ), 0, 10 );
+}
+
 function briise_plan_empreinte() {
 	$e = briise_reglage( 'briise_entreprise' );
-	$c = array_map( function ( $p ) { return round( $p['lat'], 4 ) . ',' . round( $p['lon'], 4 ); }, briise_plan_points() );
-	return substr( md5( implode( '|', $c ) . '#' . (int) ( $e['zone_rayon'] ?? 0 ) . '#' . briise_plan_source() . '#4' ), 0, 10 );
+	return briise_plan_empreinte_de( briise_plan_points(), (int) ( $e['zone_rayon'] ?? 0 ) );
 }
 
 /**
@@ -109,16 +113,24 @@ function briise_plan_cadrage( $points, $rayon ) {
 function briise_plan_fabriquer() {
 	$points = briise_plan_points();
 	$e      = briise_reglage( 'briise_entreprise' );
-	$rayon  = (int) ( $e['zone_rayon'] ?? 0 );
-	$emp    = briise_plan_empreinte();
-	$echec  = function ( $msg ) use ( $emp ) {
-		update_option( 'briise_plan_zone', array( 'empreinte' => $emp, 'erreur' => $msg, 'date' => time() ), false );
-		return $msg;
-	};
 	if ( count( $points ) < 2 ) {
 		delete_option( 'briise_plan_zone' );
 		return 'Au moins deux communes sont nécessaires.';
 	}
+	return briise_plan_dessiner( $points, (int) ( $e['zone_rayon'] ?? 0 ), 'briise_plan_zone', 'plan-zone-', true );
+}
+
+/**
+ * Fabrique un plan OpenStreetMap pour des points et l'enregistre dans uploads/briise/.
+ * $option : où noter le résultat ; $prefixe : début du nom de fichier ; $remplacer : supprimer les
+ * anciens plans du même préfixe. Renvoie true, ou un message d'erreur.
+ */
+function briise_plan_dessiner( $points, $rayon, $option, $prefixe, $remplacer = false ) {
+	$emp    = briise_plan_empreinte_de( $points, $rayon );
+	$echec  = function ( $msg ) use ( $emp, $option ) {
+		update_option( $option, array( 'empreinte' => $emp, 'erreur' => $msg, 'date' => time() ), false );
+		return $msg;
+	};
 	if ( ! function_exists( 'imagecreatetruecolor' ) ) {
 		return $echec( 'L’extension GD de PHP manque sur l’hébergement : le schéma s’affiche à la place du plan.' );
 	}
@@ -173,18 +185,20 @@ function briise_plan_fabriquer() {
 	}
 	$dossier = trailingslashit( $up['basedir'] ) . 'briise';
 	wp_mkdir_p( $dossier );
-	foreach ( (array) glob( $dossier . '/plan-zone-*' ) as $ancien ) {
-		wp_delete_file( $ancien );
+	if ( $remplacer ) {
+		foreach ( (array) glob( $dossier . '/' . $prefixe . '*' ) as $ancien ) {
+			wp_delete_file( $ancien );
+		}
 	}
 	$webp    = function_exists( 'imagewebp' );
-	$fichier = 'plan-zone-' . $emp . ( $webp ? '.webp' : '.jpg' );
+	$fichier = $prefixe . $emp . ( $webp ? '.webp' : '.jpg' );
 	$ecrit   = $webp ? imagewebp( $img, $dossier . '/' . $fichier, 78 ) : imagejpeg( $img, $dossier . '/' . $fichier, 82 );
 	imagedestroy( $img );
 	if ( ! $ecrit ) {
 		return $echec( 'Le plan n’a pas pu être enregistré sur le serveur.' );
 	}
 	update_option(
-		'briise_plan_zone',
+		$option,
 		array(
 			'empreinte' => $emp,
 			'fichier'   => 'briise/' . $fichier,
@@ -212,6 +226,97 @@ function briise_plan_actuel() {
 	$plan['url'] = set_url_scheme( trailingslashit( $up['baseurl'] ) . $plan['fichier'] );
 	return $plan;
 }
+
+/* ----- Plans de lieux posés dans une page (fournisseurs, producteurs, adresses) ------------- */
+
+/**
+ * « Nom ; latitude ; longitude | Nom ; latitude ; longitude » : le premier est le centre (l'entreprise).
+ */
+function briise_plan_lieux_lire( $texte ) {
+	$points = array();
+	foreach ( preg_split( '/\|/', (string) $texte ) as $ligne ) {
+		$p = array_map( 'trim', explode( ';', $ligne ) );
+		if ( count( $p ) >= 3 && '' !== $p[0] && is_numeric( str_replace( ',', '.', $p[1] ) ) && is_numeric( str_replace( ',', '.', $p[2] ) ) ) {
+			$points[] = array( 'nom' => $p[0], 'lat' => (float) str_replace( ',', '.', $p[1] ), 'lon' => (float) str_replace( ',', '.', $p[2] ), 'delai' => '' );
+		}
+	}
+	return array_slice( $points, 0, 13 );
+}
+
+function briise_plan_lieux_option( $points, $rayon ) {
+	return 'briise_plan_lieux_' . briise_plan_empreinte_de( $points, $rayon );
+}
+
+/** Le plan de ces lieux s'il existe : [ url, z, ox, oy ] ; sinon null. Ne fabrique jamais rien. */
+function briise_plan_lieux( $points, $rayon = 0 ) {
+	if ( count( $points ) < 2 ) {
+		return null;
+	}
+	$plan = get_option( briise_plan_lieux_option( $points, $rayon ) );
+	if ( ! is_array( $plan ) || empty( $plan['fichier'] ) ) {
+		return null;
+	}
+	$up = wp_upload_dir();
+	if ( ! file_exists( trailingslashit( $up['basedir'] ) . $plan['fichier'] ) ) {
+		return null;
+	}
+	$plan['url'] = set_url_scheme( trailingslashit( $up['baseurl'] ) . $plan['fichier'] );
+	return $plan;
+}
+
+/** Position d'un lieu sur son plan, en pourcentage. */
+function briise_plan_position( $plan, $p ) {
+	$z = (int) $plan['z'];
+	return array(
+		round( ( briise_plan_x( $p['lon'], $z ) - $plan['ox'] ) / BRIISE_PLAN_L * 100, 2 ),
+		round( ( briise_plan_y( $p['lat'], $z ) - $plan['oy'] ) / BRIISE_PLAN_H * 100, 2 ),
+	);
+}
+
+/** Distance à vol d'oiseau, en km arrondis (1 au moins). */
+function briise_plan_km( $a, $b ) {
+	$x = deg2rad( $b['lon'] - $a['lon'] ) * cos( deg2rad( ( $a['lat'] + $b['lat'] ) / 2 ) );
+	$y = deg2rad( $b['lat'] - $a['lat'] );
+	return max( 1, (int) round( 6371 * sqrt( $x * $x + $y * $y ) ) );
+}
+
+/**
+ * Quand une page est enregistrée (ou importée), on fabrique les plans de ses cartes de lieux qui
+ * n'en ont pas encore. Jamais pendant la visite d'une page. Un échec est retenté au prochain
+ * enregistrement, au plus une fois par heure.
+ */
+function briise_plan_lieux_preparer( $contenu ) {
+	if ( false === strpos( (string) $contenu, 'lieux=' ) || ! preg_match_all( '/\[briise_carte_dessin[^\]]*\]/', $contenu, $m ) ) {
+		return;
+	}
+	foreach ( $m[0] as $code ) {
+		$a = shortcode_parse_atts( trim( substr( $code, 1, -1 ) ) );
+		if ( empty( $a['lieux'] ) ) {
+			continue;
+		}
+		$points = briise_plan_lieux_lire( $a['lieux'] );
+		$rayon  = (int) ( $a['km'] ?? 0 );
+		if ( count( $points ) < 2 || briise_plan_lieux( $points, $rayon ) ) {
+			continue;
+		}
+		$etat = get_option( briise_plan_lieux_option( $points, $rayon ) );
+		if ( is_array( $etat ) && ! empty( $etat['erreur'] ) && time() - (int) ( $etat['date'] ?? 0 ) < HOUR_IN_SECONDS ) {
+			continue;
+		}
+		briise_plan_dessiner( $points, $rayon, briise_plan_lieux_option( $points, $rayon ), 'plan-lieux-' );
+	}
+}
+add_action( 'save_post', function ( $id, $post ) {
+	if ( wp_is_post_revision( $id ) || 'auto-draft' === $post->post_status ) {
+		return;
+	}
+	// Seul un éditeur ou un administrateur déclenche la fabrication (appels au serveur de cartes) :
+	// un contributeur ne peut pas en lancer à volonté. L'import, lui, tourne en administrateur.
+	if ( ! current_user_can( 'edit_others_pages' ) ) {
+		return;
+	}
+	briise_plan_lieux_preparer( $post->post_content );
+}, 20, 2 );
 
 /**
  * Le plan se refait quand Mon entreprise est enregistrée (ou importée) et que les communes ont changé.
