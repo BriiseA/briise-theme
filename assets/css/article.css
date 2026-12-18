@@ -1,0 +1,95 @@
+/* Page d'un article : lecture confortable, sommaire qui suit, auteur, « À lire aussi ». */
+
+.br-article-page { padding-top: clamp(1.25rem, 3vw, 2rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+.br-article-tete { text-align: center; margin-top: clamp(1rem, 3vw, 2rem); }
+.br-article-tete .wp-block-post-title { font-size: clamp(2.1rem, 4.5vw, 3.4rem); line-height: 1.07; margin: .75rem auto 1.1rem; }
+.br-article-tete .br-label { justify-content: center; }
+.br-article-meta { display: inline-flex; align-items: center; gap: .75rem; text-align: left; font-size: .95rem; color: var(--wp--preset--color--texte-doux); }
+.br-article-meta strong { color: var(--wp--preset--color--texte); }
+.br-pastille-auteur { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--wp--preset--color--nuance); color: var(--wp--preset--color--texte); font-weight: 600; font-size: .85rem; }
+.br-pastille-auteur--grande { width: 3.75rem; height: 3.75rem; font-size: 1.1rem; }
+.br-article-couverture { margin-top: clamp(1.5rem, 4vw, 2.5rem) !important; }
+
+/* Corps : sommaire à gauche, colonne de lecture à droite (le sommaire passe au-dessus sur téléphone). */
+.br-article-corps { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 45rem); justify-content: center; gap: clamp(2rem, 5vw, 4rem); margin-top: clamp(2rem, 5vw, 3rem) !important; align-items: start; }
+.br-article-corps:not(:has(.br-sommaire)) { grid-template-columns: minmax(0, 45rem); }
+.br-article-colonne { min-width: 0; }
+.br-article-texte { font-size: 1.125rem; line-height: 1.75; }
+.br-article-texte > * + * { margin-top: 1.1em; }
+.br-article-texte h2 { margin-top: 2.6rem !important; font-size: clamp(1.6rem, 2.6vw, 2rem); line-height: 1.15; scroll-margin-top: 6rem; }
+.br-article-texte h3 { margin-top: 2rem !important; }
+.br-article-texte figure figcaption, .br-article-texte .wp-element-caption { font-size: .9rem; color: var(--wp--preset--color--texte-doux); text-align: left; }
+.br-article-texte .wp-block-image img, .br-article-texte .wp-block-gallery img, .br-article-texte .wp-block-media-text img { border-radius: var(--wp--custom--rayon--moyen, 12px); }
+.br-article-texte .alignwide { margin-inline: calc(-1 * clamp(0rem, 6vw, 6rem)); max-width: none; }
+
+.br-sommaire { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 0px) + 6rem); font-size: .95rem; }
+.br-sommaire summary { font-weight: 700; cursor: pointer; list-style: none; margin-bottom: .75rem; }
+.br-sommaire summary::-webkit-details-marker { display: none; }
+.br-sommaire ol { margin: 0; padding-left: 1.1rem; display: grid; gap: .6rem; color: var(--wp--preset--color--texte-doux); line-height: 1.4; }
+.br-sommaire a { color: inherit; text-decoration: none; }
+.br-sommaire a:hover, .br-sommaire a:focus-visible { color: var(--wp--preset--color--texte); text-decoration: underline; }
+.br-sommaire li.is-actif { color: var(--wp--preset--color--accent); font-weight: 600; }
+.br-sommaire-action { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 1.4rem; padding: 0 1rem; border: 1.5px solid currentColor; border-radius: var(--wp--custom--rayon--bouton, 10px); font-weight: 600; text-decoration: none; color: var(--wp--preset--color--texte); }
+
+.br-auteur-encadre { display: flex; gap: 1rem; align-items: center; margin-top: 2.5rem; padding: 1.25rem 1.4rem; border-radius: var(--wp--custom--rayon--moyen, 14px); background: var(--wp--preset--color--surface); }
+.br-auteur-encadre p { margin: 0; line-height: 1.55; color: var(--wp--preset--color--texte-doux); }
+.br-auteur-encadre strong { color: var(--wp--preset--color--texte); }
+
+.br-lire-aussi { margin-top: clamp(3.5rem, 7vw, 5rem); }
+.br-lire-aussi > h2 { text-align: center; margin: 0 0 1.5rem; }
+.br-lire-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: clamp(1rem, 2.5vw, 1.5rem); }
+.br-lire-carte a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--wp--custom--rayon--moyen, 14px); background: var(--wp--preset--color--clair); color: inherit; text-decoration: none; box-shadow: var(--wp--custom--ombre--carte, 0 1px 3px rgba(0, 0, 0, .08)); }
+.br-lire-carte img, .br-lire-vide { display: block; width: 100%; aspect-ratio: 16 / 10; height: auto; object-fit: cover; background: var(--wp--preset--color--nuance); }
+.br-lire-texte { display: flex; flex-direction: column; gap: .4rem; padding: 1rem 1.15rem 1.25rem; }
+.br-lire-cat { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--wp--preset--color--accent); }
+.br-lire-titre { font-weight: 600; font-size: 1.1rem; line-height: 1.35; }
+.br-lire-carte a:hover .br-lire-titre, .br-lire-carte a:focus-visible .br-lire-titre { text-decoration: underline; }
+.br-lire-tous { text-align: center; margin-top: 1.5rem; }
+
+@media (max-width: 960px) {
+	.br-article-corps { grid-template-columns: minmax(0, 1fr); }
+	.br-sommaire { position: static; padding: .9rem 1.1rem; border-radius: 12px; background: var(--wp--preset--color--surface); }
+	.br-sommaire summary { margin: 0; }
+	.br-sommaire details[open] summary { margin-bottom: .75rem; }
+	.br-sommaire-action { display: none; }
+	.br-article-texte .alignwide { margin-inline: 0; }
+}
+@media (max-width: 600px) {
+	.br-article-meta { flex-direction: column; text-align: center; gap: .4rem; }
+}
+
+/* Sommaire replié sur téléphone : un signe « + » dit qu'il s'ouvre. */
+.br-sommaire summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+@media (max-width: 960px) {
+	.br-sommaire summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--wp--preset--color--accent); }
+	.br-sommaire details[open] summary::after { content: "–"; }
+}
+.br-lire-aussi > h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+
+/* Blocs d'article (posés à la main ou par Briise Rédaction) : ils restent lisibles sans l'extension. */
+.br-article-texte .br-essentiel { padding: 1.1rem 1.4rem; border-radius: var(--wp--custom--rayon--moyen, 14px); background: var(--wp--preset--color--surface); }
+.br-article-texte .br-essentiel > p:first-child { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--wp--preset--color--accent); }
+.br-article-texte .br-essentiel ul { margin: 0; }
+.br-article-texte .br-encadre-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem; padding: 1.2rem 1.4rem; border: 2px solid var(--wp--preset--color--accent); border-radius: var(--wp--custom--rayon--moyen, 14px); }
+.br-article-texte .br-encadre-cta > * { margin: 0 !important; }
+.br-article-texte .br-cta-final { padding: clamp(1.5rem, 4vw, 2rem); border-radius: var(--wp--custom--rayon--grand, 18px); background: var(--wp--preset--color--sombre, #1d1c1a); color: var(--wp--preset--color--clair); }
+.br-article-texte .br-cta-final :is(h2, h3, p) { color: inherit; margin-top: 0 !important; }
+
+/* Une section de la bibliothèque glissée dans un article : elle se range dans la colonne de lecture
+   (titres à la taille des intertitres, colonnes empilées, pas de grand fond pleine largeur). */
+.br-article-texte .br-section,
+.br-article-texte .alignfull { width: 100% !important; max-width: none !important; margin-inline: 0 !important; padding: 1.5rem 0 !important; margin-block: 2rem !important; background: none !important; }
+.br-article-texte .br-section :is(h1, h2) { font-size: clamp(1.6rem, 2.6vw, 2rem) !important; line-height: 1.15 !important; letter-spacing: normal !important; }
+.br-article-texte .br-section .wp-block-columns { flex-wrap: wrap !important; gap: 1.25rem !important; }
+.br-article-texte .br-section .wp-block-column { flex-basis: 100% !important; }
+.br-article-texte .br-section .wp-block-image img { max-height: 28rem; width: 100%; object-fit: cover; }
+
+/* Le service lié, en fin d'article (1.24.0) */
+.br-service-lie { display: grid; grid-template-columns: 11rem 1fr; gap: 1.25rem; align-items: center; margin: 2.5rem 0 0; padding: 1.1rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: var(--br-rayon, 14px); }
+.br-service-lie:not(:has(.br-service-lie-photo)) { grid-template-columns: 1fr; }
+.br-service-lie-photo img { width: 100%; height: auto !important; max-height: none; aspect-ratio: 4/3; object-fit: cover; border-radius: calc(var(--br-rayon, 14px) * .7); display: block; }
+.br-service-lie-texte > p { margin: 0 0 .35rem; }
+.br-service-lie-label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.br-service-lie-titre { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.br-service-lie-desc { opacity: .85; }
+@media (max-width: 600px) { .br-service-lie { grid-template-columns: 1fr; } }

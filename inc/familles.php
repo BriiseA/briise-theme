@@ -190,3 +190,81 @@ add_shortcode( 'briise_raccourcis', function () {
 	}
 	return $h . '</ul></nav>';
 } );
+
+/* ----- Pictos de la carte (1.24.0) -------------------------------------------------------------
+   Dans une liste de prix, le client tape après le nom du plat [végé], [végan], [piment], [piment 2]
+   ou [piment 3] : la page montre une feuille ou des piments, avec un texte lu par les lecteurs
+   d'écran, et une légende sous la carte, seulement pour les pictos utilisés. */
+function briise_pictos_liste() {
+	return array(
+		'vege'   => __( 'Végétarien', 'briise' ),
+		'vegan'  => __( 'Végan', 'briise' ),
+		'piment' => __( 'Épicé', 'briise' ),
+	);
+}
+
+function briise_picto_svg( $type ) {
+	$feuille = '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/>';
+	$svg     = array(
+		'vege'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $feuille . '</svg>',
+		'vegan'  => '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11" stroke="#fff"/></svg>',
+		'piment' => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.5 7.5c2.6.4 4 2.7 3.2 5.6-1.2 4.6-6.6 7.9-12.4 7.4-1-.1-1.1-1.4-.2-1.7 4.4-1.6 6.3-4.4 6.9-8.5.3-1.9 1-2.9 2.5-2.8Z"/><path d="M15 7.6c.1-1.7.9-3 2.4-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+	);
+	return $svg[ $type ] ?? '';
+}
+
+function briise_pictos_utilises( $ajout = null ) {
+	static $vus = array();
+	if ( 'vider' === $ajout ) {
+		$r   = $vus;
+		$vus = array();
+		return $r;
+	}
+	if ( $ajout ) {
+		$vus[ $ajout ] = true;
+	}
+	return $vus;
+}
+
+add_filter( 'render_block_core/paragraph', function ( $html ) {
+	if ( false === strpos( $html, 'br-pc-nom' ) || false === strpos( $html, '[' ) ) {
+		return $html;
+	}
+	$noms = briise_pictos_liste();
+	return preg_replace_callback(
+		'/\s*\[\s*(v[ée]g[ée](?:tarien)?|v[ée]gan|piment|[ée]pic[ée])(?:\s*([123]))?\s*\]/iu',
+		function ( $m ) use ( $noms ) {
+			$mot  = remove_accents( mb_strtolower( $m[1] ) );
+			$type = 'vegan' === $mot ? 'vegan' : ( in_array( $mot, array( 'piment', 'epice' ), true ) ? 'piment' : 'vege' );
+			$n    = 'piment' === $type ? max( 1, (int) ( $m[2] ?? 1 ) ) : 1;
+			briise_pictos_utilises( $type );
+			$lu = $noms[ $type ];
+			if ( 'piment' === $type && $n > 1 ) {
+				/* translators: %d: force du piment, de 2 à 3. */
+				$lu = sprintf( __( 'Épicé, force %d sur 3', 'briise' ), $n );
+			}
+			return ' <span class="br-picto br-picto--' . $type . '" title="' . esc_attr( $lu ) . '">' . str_repeat( briise_picto_svg( $type ), $n ) . '<span class="screen-reader-text">' . esc_html( $lu ) . '</span></span>';
+		},
+		$html
+	);
+}, 10 );
+
+add_filter( 'render_block_core/group', function ( $html, $block ) {
+	$classes = $block['attrs']['className'] ?? '';
+	if ( false === strpos( $classes, 'br-prixcat' ) ) {
+		return $html;
+	}
+	$vus = briise_pictos_utilises( 'vider' );
+	if ( ! $vus ) {
+		return $html;
+	}
+	$items = '';
+	foreach ( briise_pictos_liste() as $type => $nom ) {
+		if ( isset( $vus[ $type ] ) ) {
+			$items .= '<li><span class="br-picto br-picto--' . $type . '">' . briise_picto_svg( $type ) . '</span>' . esc_html( $nom ) . '</li>';
+		}
+	}
+	$legende = '<ul class="br-pictos-legende" aria-label="' . esc_attr__( 'Légende de la carte', 'briise' ) . '">' . $items . '</ul>';
+	$pos     = strrpos( $html, '</' );
+	return false === $pos ? $html . $legende : substr( $html, 0, $pos ) . $legende . substr( $html, $pos );
+}, 10, 2 );

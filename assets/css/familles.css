@@ -3693,3 +3693,14 @@ body.br-sur-photo .wp-block-post-content > .br-ouverture--moitie:first-child .br
 .br-carte-credit { position: absolute; right: .5rem; bottom: .4rem; padding: .1rem .45rem; border-radius: 4px; background: rgba(255, 255, 255, .85); font-size: .68rem; color: #333; }
 .br-carte-credit a { color: inherit; }
 .br-carte-reelle .br-pin { z-index: 2; }
+
+/* Pictos de la carte (1.24.0) : feuille végétarien / végan, piments de 1 à 3, légende sous la carte. */
+.br-picto { display: inline-flex; align-items: center; gap: .1rem; flex: none; vertical-align: -.15em; color: var(--wp--preset--color--accent, currentColor); }
+.br-picto svg { width: 1.2em; height: 1.2em; display: block; }
+.br-picto--vege, .br-picto--vegan { color: #2f7a3a; }
+.br-picto--piment { color: #b3261e; }
+.br-pc-nom .br-picto { margin-left: -.35rem; }
+.br-pictos-legende { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin: 2rem auto 0 !important; padding: 0; font-size: .9rem; }
+.br-pictos-legende li { display: inline-flex; align-items: center; gap: .45rem; margin: 0; }
+.br-section.has-sombre-background-color .br-picto--vege, .br-section.has-sombre-background-color .br-picto--vegan, .br-section.has-secondaire-background-color .br-picto--vege, .br-section.has-secondaire-background-color .br-picto--vegan { color: #8fd19b; }
+.br-section.has-sombre-background-color .br-picto--piment, .br-section.has-secondaire-background-color .br-picto--piment { color: #ff8a80; }

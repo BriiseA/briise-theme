@@ -242,6 +242,15 @@ function briise_points_accueil() {
 	if ( briise_fonction( 'blog' ) ) {
 		$n        = (int) wp_count_posts( 'post' )->publish;
 		$points[] = array( $n > 0, 'Écrire le premier article', 'La page « ' . ( get_the_title( (int) get_option( 'page_for_posts' ) ) ?: 'Actualités' ) . ' » reste vide tant qu’aucun article n’est publié.', '', '', array(), admin_url( 'post-new.php' ) );
+		if ( $n > 0 ) {
+			// Articles qui n'ont pas été relus depuis un an : prix, dates et liens ont pu changer.
+			$vieux = array();
+			foreach ( get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 20, 'orderby' => 'modified', 'order' => 'ASC', 'date_query' => array( array( 'column' => 'post_modified_gmt', 'before' => '1 year ago' ) ) ) ) as $p ) {
+				$vieux[] = array( $p->post_title, 'modifié le ' . get_the_modified_date( 'j F Y', $p ), get_edit_post_link( $p->ID, 'raw' ) );
+			}
+			$v        = count( $vieux );
+			$points[] = array( 0 === $v, $v ? sprintf( 'Relire %d article%s de plus d’un an', $v, $v > 1 ? 's' : '' ) : 'Articles relus depuis moins d’un an', 'Vérifiez les prix, les dates et les liens, puis cliquez sur « Mettre à jour » : Google préfère les pages tenues à jour.', '', '', $vieux, admin_url( 'edit.php?orderby=modified&order=asc' ) );
+		}
 	}
 	return apply_filters( 'briise_points_accueil', $points );
 }

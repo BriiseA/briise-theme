@@ -64,12 +64,12 @@ out.carte = lister('carte', () => [
       { id: 'menu-du-midi', nom: 'Le midi', img: 'plat-midi', alt: 'Le plat du menu du midi', formule: { nom: 'Menu du midi, du mardi au vendredi', texte: 'Servi en moins d’une heure.', prix: [['19 €', 'plat et dessert, ou entrée et plat'], ['24 €', 'entrée, plat et dessert']] },
         cats: [
           { nom: 'Entrées', lignes: [['Velouté de potimarron', '', 'Éclats de noisettes, huile de noix'], ['Œuf parfait', '', 'Poireaux, lard fumé, jus de volaille']] },
-          { nom: 'Plats', lignes: [['Volaille fermière', '', 'Jus corsé, légumes de saison'], ['Plat végétarien du jour', '', 'Selon le marché']] },
+          { nom: 'Plats', lignes: [['Volaille fermière', '', 'Jus corsé, légumes de saison'], ['Plat végétarien du jour [végé]', '', 'Selon le marché']] },
           { nom: 'Desserts', lignes: [['Tarte tatin', '', 'Crème fraîche épaisse'], ['Fromages de Cléry-Saint-André', '', 'Trois affinages, pain aux noix']] },
         ] },
       { id: 'diner-de-saison', nom: 'Le soir', img: 'plat-sandre', alt: 'Sandre de Loire rôti, beurre blanc et poireaux', formule: { nom: 'Menu de saison, du mardi au samedi', texte: 'Accord mets et vins : 24 € de plus sur le menu cinq temps.', prix: [['36 €', 'trois temps'], ['54 €', 'cinq temps']] },
         cats: [
-          { nom: 'Entrées', lignes: [['Rillettes de sandre', '12 €', 'Pickles de betterave'], ['Poireaux vinaigrette', '9 €', 'Œuf mimosa']] },
+          { nom: 'Entrées', lignes: [['Rillettes de sandre', '12 €', 'Pickles de betterave'], ['Poireaux vinaigrette [végé]', '9 €', 'Œuf mimosa']] },
           { nom: 'Plats', lignes: [['Sandre de Loire rôti', '24 €', 'Beurre blanc, poireaux'], ['Souris d’agneau confite', '26 €', 'Jus au thym, panais']] },
           { nom: 'Desserts', lignes: [['Poire pochée', '9 €', 'Crème de noisette'], ['Mousse au chocolat noir', '8 €', 'Fleur de sel']] },
         ] },

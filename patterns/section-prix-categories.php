@@ -3,7 +3,7 @@
  * Title: Offre : Prix par catégorie (3 versions)
  * Slug: briise/prix-categories
  * Categories: briise-offre
- * Description: Une vraie liste de prix : chaque ligne a son nom, ses pointillés et son prix, rangée par catégorie (entrées, plats, coupes, couleurs…), avec une formule possible en tête de chaque groupe. Choisissez la forme dans le panneau « Version » : onglets (le visiteur choisit son moment et voit tout sans défiler), menu latéral qui suit le visiteur, ou tout visible en colonnes. Seulement des prix réels ; la liste complète des allergènes se tient à l’accueil du restaurant.
+ * Description: Une vraie liste de prix : chaque ligne a son nom, ses pointillés et son prix, rangée par catégorie (entrées, plats, coupes, couleurs…), avec une formule possible en tête de chaque groupe. Choisissez la forme dans le panneau « Version » : onglets (le visiteur choisit son moment et voit tout sans défiler), menu latéral qui suit le visiteur, ou tout visible en colonnes. Seulement des prix réels ; la liste complète des allergènes se tient à l’accueil du restaurant. Pictos : tapez [végé], [végan], [piment], [piment 2] ou [piment 3] après le nom d’un plat ; la page montre une feuille ou des piments, et une légende s’ajoute sous la carte.
  * Viewport Width: 1400
  */
 $briise = briise_theme_entreprise();

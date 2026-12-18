@@ -1,5 +1,15 @@
 # Historique des versions
 
+## 1.24.0
+
+- **Nouvelle page d'article.** En tête : catégorie, titre, auteur et son métier, date (« Mis à jour le » quand l'article a été revu), temps de lecture. Grande photo de couverture. Un sommaire à gauche, tiré des intertitres, qui suit la lecture et surligne la section en cours, avec le bouton de l'action principale ; replié en haut de l'article sur téléphone. Colonne de lecture plus confortable, photos arrondies avec légende. En fin d'article : encadré de l'auteur (sa présentation du profil WordPress) et « À lire aussi » (trois articles de la même catégorie, sinon les plus récents). Aucune photo extérieure pour l'auteur : une pastille à initiales.
+- **Profil : « Métier ».** Profil de l'utilisateur > Signature des articles : le métier affiché sous le nom de l'auteur (sinon celui de la personne de Mon entreprise quand c'est elle qui signe).
+- **Blocs d'article habillés par le thème** (`br-essentiel`, `br-encadre-cta`, `br-cta-final`) : prêts pour Briise Rédaction, et lisibles sans elle.
+- **Le service lié.** Dans l'éditeur d'un article, encadré « Service lié » : on choisit la page du service que l'article concerne. En fin d'article, une carte (photo, titre, description Google de la page, lien « Découvrir ») mène au service. Lien interne utile au référencement, et chemin direct vers l'offre pour le lecteur.
+- **Accueil de Mon entreprise : articles à relire.** Quand un article n'a pas été modifié depuis un an, l'Accueil affiche « Relire 1 article de plus d'un an », avec la liste et un lien vers les articles triés du plus ancien au plus récent.
+- **Pictos de la carte.** Dans une liste de prix, taper `[végé]`, `[végan]`, `[piment]`, `[piment 2]` ou `[piment 3]` après le nom d'un plat : la page montre une feuille (contour pour végétarien, pleine pour végan) ou un à trois piments, avec un texte lu par les lecteurs d'écran (« Épicé, force 2 sur 3 »). Une légende s'ajoute sous la carte, seulement avec les pictos utilisés.
+- **Section dans un article.** Une section de la bibliothèque glissée dans un article se range dans la colonne de lecture (titre à la taille d'un intertitre, colonnes empilées, pas de fond pleine largeur).
+
 ## 1.23.0
 
 - **Mon entreprise, nouvelle présentation.** Un menu à gauche remplace les onglets. Les rubriques du client d'abord ; « Fonctions », « Démarrage », « Contrôle » et « Fin de collaboration » sont rangées sous « Pour l'agence ».

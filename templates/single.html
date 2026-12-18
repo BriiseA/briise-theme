@@ -1,23 +1,43 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","className":"br-section br-article","layout":{"type":"constrained","contentSize":"760px"}} -->
-<main class="wp-block-group br-section br-article"><!-- wp:post-terms {"term":"category","className":"br-label"} /-->
+<!-- wp:group {"tagName":"main","className":"br-article br-article-page","layout":{"type":"constrained","contentSize":"1160px"}} -->
+<main class="wp-block-group br-article br-article-page"><!-- wp:shortcode -->
+[briise_fil_ariane]
+<!-- /wp:shortcode -->
+
+<!-- wp:group {"className":"br-article-tete","layout":{"type":"constrained","contentSize":"800px"}} -->
+<div class="wp-block-group br-article-tete"><!-- wp:post-terms {"term":"category","className":"br-label"} /-->
 
 <!-- wp:post-title {"level":1} /-->
 
-<!-- wp:group {"className":"br-muted","layout":{"type":"flex","flexWrap":"wrap"}} -->
-<div class="wp-block-group br-muted"><!-- wp:post-date {"format":"j F Y"} /--></div>
+<!-- wp:shortcode -->
+[briise_article_meta]
+<!-- /wp:shortcode --></div>
 <!-- /wp:group -->
 
-<!-- wp:post-featured-image {"aspectRatio":"3/2","className":"is-style-br-arrondi"} /-->
+<!-- wp:post-featured-image {"aspectRatio":"16/7","className":"is-style-br-arrondi br-article-couverture"} /-->
 
-<!-- wp:post-content {"layout":{"type":"constrained","contentSize":"760px"}} /-->
+<!-- wp:group {"className":"br-article-corps","layout":{"type":"default"}} -->
+<div class="wp-block-group br-article-corps"><!-- wp:shortcode -->
+[briise_sommaire]
+<!-- /wp:shortcode -->
 
-<!-- wp:spacer {"height":"2rem"} -->
-<div style="height:2rem" aria-hidden="true" class="wp-block-spacer"></div>
-<!-- /wp:spacer -->
+<!-- wp:group {"className":"br-article-colonne","layout":{"type":"default"}} -->
+<div class="wp-block-group br-article-colonne"><!-- wp:post-content {"className":"br-article-texte","layout":{"type":"default"}} /-->
 
-<!-- wp:pattern {"slug":"briise/retour-blog"} /--></main>
+<!-- wp:shortcode -->
+[briise_service_lie]
+<!-- /wp:shortcode -->
+
+<!-- wp:shortcode -->
+[briise_article_signature]
+<!-- /wp:shortcode --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:shortcode -->
+[briise_a_lire_aussi]
+<!-- /wp:shortcode --></main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
