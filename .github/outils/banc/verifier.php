@@ -82,6 +82,41 @@ if ( function_exists( 'imagewebp' ) ) {
 	}
 }
 
+// Pictos de la carte (1.24.0) : [végé] et [piment 2] deviennent des pictos lisibles, avec une légende.
+$carte = do_blocks( '<!-- wp:group {"className":"br-section br-prixcat"} --><div class="wp-block-group br-section br-prixcat"><!-- wp:paragraph {"className":"br-pc-nom"} --><p class="br-pc-nom">Velouté [végé]</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"br-pc-nom"} --><p class="br-pc-nom">Curry [piment 2]</p><!-- /wp:paragraph --></div><!-- /wp:group -->' );
+$ok( 2 === substr_count( $carte, 'class="br-picto br-picto--' ) - 2 && false !== strpos( $carte, 'br-pictos-legende' ) && false !== strpos( $carte, 'Épicé, force 2 sur 3' ) && false === strpos( $carte, '[végé]' ), 'pictos de la carte : feuille, piments, texte lu et légende' );
+
+// Page d'article (1.24.0) : trois articles d'essai, le premier relié à une page de service.
+wp_set_current_user( 1 );
+$service = get_page_by_path( 'seances/photographe-naissance-orleans' );
+$texte   = '';
+foreach ( array( 'Avant la séance', 'Pendant la séance', 'Après la séance' ) as $h ) {
+	$texte .= '<!-- wp:heading --><h2 class="wp-block-heading">' . $h . '</h2><!-- /wp:heading --><!-- wp:paragraph --><p>' . str_repeat( 'Un paragraphe d’essai pour la page d’article. ', 12 ) . '</p><!-- /wp:paragraph -->';
+}
+$articles = array();
+foreach ( array( 'Article d’essai du banc', 'Deuxième article d’essai', 'Troisième article d’essai' ) as $t ) {
+	$articles[] = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $t, 'post_content' => $texte ) );
+}
+if ( $service ) {
+	update_post_meta( $articles[0], '_briise_service', $service->ID );
+}
+$ok( (bool) $service, 'page de service trouvée pour l’article d’essai' );
+file_put_contents( $sortie . '/article.txt', get_permalink( $articles[0] ) );
+
+// Accueil de Mon entreprise (1.24.0) : un article non relu depuis un an est signalé, et lui seul.
+global $wpdb;
+$wpdb->update( $wpdb->posts, array( 'post_modified' => '2024-01-10 10:00:00', 'post_modified_gmt' => '2024-01-10 09:00:00' ), array( 'ID' => $articles[2] ) );
+clean_post_cache( $articles[2] );
+require_once WP_PLUGIN_DIR . '/briise-socle/inc/admin.php';
+add_filter( 'briise_fonction', function ( $v, $cle ) { return 'blog' === $cle ? true : $v; }, 10, 2 );
+$vieux = null;
+foreach ( briise_points_accueil() as $pt ) {
+	if ( false !== strpos( $pt[1], 'de plus d’un an' ) ) {
+		$vieux = $pt;
+	}
+}
+$ok( $vieux && ! $vieux[0] && 1 === count( $vieux[5] ) && 'Troisième article d’essai' === $vieux[5][0][0], 'Accueil : l’article de plus d’un an signalé, et lui seul' );
+
 // Adresses à tester.
 $urls = array();
 foreach ( get_posts( array( 'post_type' => array( 'page', 'briise_realisation' ), 'numberposts' => -1 ) ) as $p ) {

@@ -77,6 +77,14 @@ for c in "ACC:br-choix-ligne:ouverture avec la liste des prestations" "ACC:br-av
 	if grep -qF -- "$M" <<< "$H"; then echo "  ok    $L"; else echec "$L absent"; fi
 done
 
+# Page d'article (1.24.0) : sommaire, auteur, service lié, « À lire aussi », aucun code court en clair.
+ART=$(curl -s "$(cat "$BANC_SORTIE/article.txt" 2> /dev/null)")
+for c in "br-article-meta:auteur, date et temps de lecture" "br-sommaire:sommaire tiré des intertitres" "id=\"br-avant-la-seance\":ancre sur chaque intertitre" "br-service-lie:service lié en fin d’article" "br-lire-aussi:À lire aussi" "article.css:styles de l’article"; do
+	M="${c%%:*}"; L="${c#*:}"
+	if grep -qF -- "$M" <<< "$ART"; then echo "  ok    article : $L"; else echec "article : $L absent"; fi
+done
+if grep -qF -- "[briise_" <<< "$ART"; then echec "article : code court affiché en clair"; else echo "  ok    article : aucun code court en clair"; fi
+
 if [ -z "${BANC_SANS_LIGHTHOUSE:-}" ] && [ -n "$CHROME" ]; then
 	for p in / /seances/ /seances/photographe-naissance-orleans/ /tarifs/ /reserver/ /portfolio/ /preparer-seance-photo/; do
 		rm -f "$BANC_SORTIE/lh.json"
